@@ -42,14 +42,14 @@ def _run_gui(hardware_click: bool = False, port: Optional[str] = None, baudrate:
             isinstance(missing, str) and missing.startswith("PySide6")
         ):
             sys.stderr.write(
-                "ขาด Python dependencies\n\n"
-                "โดยทั่วไปหมายถึงคุณกำลังรันด้วย Python interpreter ที่ผิด (ไม่ใช่ venv ของโปรเจค)\n\n"
-                "แก้ไข:\n"
-                "  1) เปิดใช้งาน venv: .\\.venv\\Scripts\\Activate.ps1\n"
-                "  2) ติดตั้ง deps:     python -m pip install -r requirements.txt\n"
-                "  3) รัน:              python main.py\n\n"
-                "หรือรันโดยตรงด้วย venv python:\n"
-                "  .\\.venv\\Scripts\\python.exe main.py\n\n"
+                "缺少 Python 依赖\n\n"
+                "通常是因为使用了错误的 Python 解释器 (不是项目的 venv)\n\n"
+                "解决方法:\n"
+                "  1) 激活虚拟环境: .\\venv\\Scripts\\Activate.ps1\n"
+                "  2) 安装依赖:     python -m pip install -r requirements.txt\n"
+                "  3) 运行:              python main.py\n\n"
+                "或直接用 venv 的 Python 运行:\n"
+                "  .\\venv\\Scripts\\python.exe main.py\n\n"
                 "https://beer-studio.com"
             )
             raise SystemExit(1)

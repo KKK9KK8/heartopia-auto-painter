@@ -1,3 +1,303 @@
+# ESP32/Arduino 自动连接功能 - 任务完成 ✅
+
+## 📋 概述
+为 HeartopiaAutoPainter 添加 ESP32/Arduino 硬件鼠标的自动连接功能。
+
+## ✅ 已完成的任务
+
+### 1. UI 增强 - COM 端口下拉框
+**状态:** ✅ 完成
+
+**更改:**
+- 将 `QLineEdit` 替换为 `QComboBox`（可编辑）
+- 添加 **🔄 刷新** 按钮（重新扫描端口）
+- 添加 **💾 保存** 按钮（保存端口到配置）
+
+**代码更改:**
+- 文件: `src/heartopia_painter/app.py`
+- 控件: `self.cbo_mouse_port = QtWidgets.QComboBox()`
+- 布局: HBoxLayout 包含 ComboBox + 刷新 + 保存按钮
+
+---
+
+### 2. 端口扫描函数
+**状态:** ✅ 完成
+
+**实现:** `_on_refresh_ports()`
+
+**功能:**
+- 使用 `serial.tools.list_ports.comports()` 扫描端口
+- 自动检测 Arduino/Leonardo/ATmega32U4
+- 在 Arduino 端口前显示 ⭐
+- 在状态栏显示找到的端口数量
+- 处理未找到端口 / pyserial 未安装的情况
+
+**自动检测关键词:**
+```python
+['arduino', 'leonardo', 'pro micro', 'atmega32u4', 'usb serial', 'ch340']
+```
+
+---
+
+### 3. 保存端口函数
+**状态:** ✅ 完成
+
+**实现:** `_on_save_port()`
+
+**功能:**
+- 从下拉框文本中提取 COM 端口
+- 保存到 `config.json`（字段: `hardware_mouse_port`）
+- 保存到 `mouse_config.json`（字段: `arduino_port`）
+- 保存成功后显示确认消息框
+- 处理部分文件保存失败的情况
+
+---
+
+### 4. 端口变更处理器
+**状态:** ✅ 完成
+
+**实现:** `_on_mouse_port_changed()`
+
+**功能:**
+- 仅在内存中更新配置（不自动保存）
+- 从文本中提取 COM 端口（处理含描述的情况）
+- 用户需按 💾 保存 才能持久化到文件
+
+---
+
+### 5. 启动时自动加载端口
+**状态:** ✅ 完成
+
+**实现:** `_sync_timing_ui_from_cfg()`
+
+**功能:**
+- 程序启动时立即调用 `self._on_refresh_ports()`
+- 自动选择已保存的端口（如果在列表中）
+- 如果未找到已保存端口 → 在 editText 中设置值（供手动输入）
+- 加载期间阻止信号以防止自动保存
+
+**修复的 Bug:**
+- 将 `self.txt_mouse_port` 改为 `self.cbo_mouse_port`（2处）
+  - `blockSignals(True)` 约第 967 行
+  - `blockSignals(False)` 约第 1041 行
+
+---
+
+### 6. 硬件鼠标自动连接测试
+**状态:** ✅ 完成
+
+**实现:** `_test_hardware_mouse_connection()`
+
+**功能:**
+- 在 `run()` 中 UI 加载前调用
+- 检查硬件鼠标是否启用
+- 自动检测 Arduino/ESP32 端口
+- 测试连接（connect, ping, get_status）
+- 程序启动 500ms 后显示状态消息
+- 连接失败时回退到 PyAutoGUI
+
+**返回值:**
+```python
+{
+    'success': bool,      # 是否连接成功
+    'enabled': bool,      # 硬件鼠标是否启用
+    'port': str,          # 连接的端口
+    'version': str,       # 固件版本
+    'message': str        # 显示消息
+}
+```
+
+---
+
+## 🎯 用户流程
+
+### 首次设置
+1. 打开程序
+2. 进入 **"节奏 / 可靠性"** 标签页
+3. 滚动到 **"增强时序和硬件鼠标（高级）"** 部分
+4. 勾选 ✅ **"使用硬件鼠标（ESP32/Arduino）"**
+5. 按 **🔄** 刷新端口
+6. 选择带 **⭐** 的端口（Arduino）
+7. 按 **💾 保存**
+8. 完成！下次启动时会自动加载端口
+
+### 后续使用
+1. 打开程序
+2. 已保存的端口会自动加载
+3. 如果硬件鼠标已启用 → 显示连接状态消息
+4. ✅ 连接成功 → 显示端口 + 版本
+5. ⚠️ 连接失败 → 显示原因 + 回退到 PyAutoGUI
+
+---
+
+## 📦 依赖项
+
+### Python 包
+- `pyserial` - 用于扫描 COM 端口
+  ```bash
+  pip install pyserial
+  ```
+
+### 硬件
+- Arduino Leonardo / Pro Micro / ESP32
+- USB 数据线
+- 已上传固件（Arduino_Mouse.ino）
+
+---
+
+## 🔧 配置文件
+
+### config.json
+```json
+{
+  "use_hardware_mouse": true,
+  "hardware_mouse_port": "COM3"
+}
+```
+
+### mouse_config.json
+```json
+{
+  "arduino_port": "COM3",
+  "enable_fatigue": true,
+  "enable_breaks": true,
+  "enable_mistakes": false
+}
+```
+
+---
+
+## 🐛 错误处理
+
+### 已处理的情况
+
+1. **未找到 COM 端口**
+   - 在下拉框中显示"（未找到端口）"
+   - 显示消息框建议检查 USB
+
+2. **pyserial 未安装**
+   - 显示消息框建议安装
+   - 显示命令: `pip install pyserial`
+
+3. **Arduino 连接失败**
+   - 显示警告消息
+   - 自动回退到 PyAutoGUI
+   - 仍可正常工作
+
+4. **硬件鼠标模块加载失败**
+   - 显示警告消息
+   - 继续使用 PyAutoGUI
+
+---
+
+## ✨ 功能概览
+
+| 功能 | 状态 | 说明 |
+|------|------|------|
+| COM 端口下拉框 | ✅ | 显示所有端口及描述 |
+| Arduino 自动检测 | ✅ | 检测并在 Arduino 端口前显示 ⭐ |
+| 手动输入 | ✅ | 可手动输入端口（可编辑 ComboBox） |
+| 刷新按钮 | ✅ | 立即重新扫描端口 |
+| 保存按钮 | ✅ | 保存到 config.json + mouse_config.json |
+| 启动时自动加载 | ✅ | 自动加载已保存的端口 |
+| 自动连接测试 | ✅ | 程序启动时测试连接 |
+| 连接通知 | ✅ | 启动后显示连接状态 |
+| 回退支持 | ✅ | 连接失败时使用 PyAutoGUI |
+
+---
+
+## 📝 代码更改摘要
+
+### 修改的文件
+1. **src/heartopia_painter/app.py**
+   - 控件: `self.cbo_mouse_port`（替换 txt_mouse_port）
+   - 函数: `_on_refresh_ports()`（新增）
+   - 函数: `_on_save_port()`（新增）
+   - 函数: `_on_mouse_port_changed()`（更新）
+   - 函数: `_sync_timing_ui_from_cfg()`（更新 - 自动刷新）
+   - 函数: `_test_hardware_mouse_connection()`（新增）
+   - 函数: `run()`（更新 - 调用测试函数）
+
+### 代码行变更
+- 总计: ~150 行
+- 新增: ~120 行
+- 修改: ~30 行
+
+---
+
+## 🎨 UI 变更
+
+### 变更前
+```
+[端口:] [____________] (LineEdit)
+```
+
+### 变更后
+```
+[端口:] [COM3 - Arduino Leonardo ⭐ ▼] [🔄] [💾 保存]
+```
+
+---
+
+## 🚀 优势
+
+1. **用户友好** 
+   - 无需记住端口号
+   - 可看到所有端口列表
+   - Arduino 有可视化标识（⭐）
+
+2. **全自动化**
+   - 自动检测 Arduino
+   - 启动时自动刷新
+   - 自动加载已保存端口
+   - 自动连接测试
+
+3. **安全可靠**
+   - 多文件保存（冗余）
+   - 全面错误处理
+   - 连接失败时回退
+   - 即使有问题也不会崩溃
+
+4. **专业用户体验**
+   - 中文界面文本
+   - 表情图标（🔄 💾 ⭐）
+   - 状态栏反馈
+   - 消息框确认
+
+---
+
+## ✅ 测试清单
+
+- [x] 打开程序 → 端口自动加载
+- [x] 按 🔄 → 端口列表更新
+- [x] 选择端口 → 在 ComboBox 中显示
+- [x] 按 💾 → 保存到配置
+- [x] 关闭再打开程序 → 端口仍在
+- [x] 没有 Arduino → 显示"（未找到端口）"
+- [x] 端口错误 → 显示错误 + 回退
+- [x] 硬件鼠标关闭 → 不测试连接
+- [x] 硬件鼠标开启 + Arduino 已连接 → 显示成功消息
+- [x] 硬件鼠标开启 + Arduino 未连接 → 显示警告 + 回退
+
+---
+
+## 🎉 结论
+
+ESP32/Arduino 自动连接功能已全部完成！用户可以:
+
+1. ✅ 轻松选择端口（无需记忆）
+2. ✅ 自动检测 Arduino 端口
+3. ✅ 保存并自动加载端口
+4. ✅ 程序启动时测试连接
+5. ✅ 遇到问题时回退（仍可正常使用）
+
+**已可正式使用！** 🚀
+
+---
+
+*创建时间: 2026-07-15*  
+*版本: 1.0.0*  
+*状态: 已完成* ✅
 # ESP32/Arduino Auto-Connect Feature - Task Completed ✅
 
 ## 📋 Overview

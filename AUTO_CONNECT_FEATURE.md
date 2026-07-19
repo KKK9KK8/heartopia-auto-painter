@@ -1,86 +1,86 @@
-# 🔌 Auto-Connect Hardware Mouse Feature
+# 🔌 自动连接硬件鼠标功能
 
-## 📋 ภาพรวม
+## 📋 概述
 
-ฟีเจอร์ **Auto-Connect** จะทำการ**ตรวจสอบและเชื่อมต่อ Hardware Mouse อัตโนมัติ**เมื่อเปิดโปรแกรม
-
----
-
-## ✨ การทำงาน
-
-### 1. เมื่อเปิดโปรแกรม (`python main.py`)
-
-โปรแกรมจะทำตามลำดับ:
-
-1. โหลด config.json
-2. ตรวจสอบว่า `use_hardware_mouse` เปิดอยู่หรือไม่
-3. ถ้าเปิด → **Auto-detect Arduino/ESP32**
-4. พยายามเชื่อมต่อ
-5. แสดงผลลัพธ์ใน Console
-6. **แสดง Popup แจ้งเตือน** ใน UI
+**自动连接**功能会在程序启动时**自动检测并连接硬件鼠标**
 
 ---
 
-## 🎨 Popup แจ้งเตือน
+## ✨ 工作流程
 
-### ✅ เชื่อมต่อสำเร็จ
+### 1. 程序启动时 (`python main.py`)
+
+程序按以下顺序执行：
+
+1. 加载 config.json
+2. 检查 `use_hardware_mouse` 是否开启
+3. 如果开启 → **自动检测 Arduino/ESP32**
+4. 尝试连接
+5. 在控制台显示结果
+6. **在 UI 中显示弹窗通知**
+
+---
+
+## 🎨 弹窗通知
+
+### ✅ 连接成功
 
 ```
 ╔════════════════════════════════════════╗
-║      🎮 Hardware Mouse                 ║
+║      🎮 硬件鼠标                       ║
 ╠════════════════════════════════════════╣
-║ ✅ เชื่อมต่อ Hardware Mouse สำเร็จ!    ║
+║ ✅ 硬件鼠标连接成功!                    ║
 ║                                        ║
-║ พอร์ต: COM3                            ║
-║ เวอร์ชัน: 1.1.0 (2026-07-14)          ║
-║ สถานะ: commands=0, moves=0, clicks=0  ║
+║ 端口: COM3                             ║
+║ 版本: 1.1.0 (2026-07-14)               ║
+║ 状态: commands=0, moves=0, clicks=0    ║
 ║                                        ║
-║ 🎨 พร้อมวาดด้วยความปลอดภัยสูงสุด!    ║
+║ 🎨 已准备好以最高安全性绘画!           ║
 ╚════════════════════════════════════════╝
 ```
 
-### ⚠️ ไม่พบ Arduino
+### ⚠️ 未找到 Arduino
 
 ```
 ╔════════════════════════════════════════╗
-║      ⚠️ Hardware Mouse                 ║
+║      ⚠️ 硬件鼠标                       ║
 ╠════════════════════════════════════════╣
-║ ❌ ไม่พบ Arduino/ESP32                 ║
+║ ❌ 未找到 Arduino/ESP32                ║
 ║                                        ║
-║ กรุณาตรวจสอบ:                          ║
-║   1. เสียบ Arduino เข้า USB แล้ว       ║
-║   2. ติดตั้ง Driver แล้ว              ║
-║   3. เช็ค Device Manager (Windows)     ║
+║ 请检查:                                ║
+║   1. Arduino 已通过 USB 连接           ║
+║   2. 已安装驱动程序                    ║
+║   3. 检查设备管理器 (Windows)          ║
 ║                                        ║
-║ หรือตั้งค่าพอร์ตใน mouse_config.json   ║
+║ 或在 mouse_config.json 中设置端口      ║
 ╚════════════════════════════════════════╝
 ```
 
-### ⚠️ เชื่อมต่อผิดพลาด
+### ⚠️ 连接失败
 
 ```
 ╔════════════════════════════════════════╗
-║      ⚠️ Hardware Mouse                 ║
+║      ⚠️ 硬件鼠标                       ║
 ╠════════════════════════════════════════╣
-║ ⚠️ เชื่อมต่อ COM3 ไม่สำเร็จ            ║
+║ ⚠️ 连接 COM3 失败                      ║
 ║                                        ║
-║ [Error details]                        ║
+║ [错误详情]                             ║
 ║                                        ║
-║ จะใช้ PyAutoGUI แทน                    ║
+║ 将使用 PyAutoGUI 替代                  ║
 ╚════════════════════════════════════════╝
 ```
 
 ---
 
-## 📝 Console Output
+## 📝 控制台输出
 
-### เมื่อ Hardware Mouse ปิดอยู่
+### 硬件鼠标关闭时
 
 ```
 [INFO] Hardware Mouse: Disabled
 ```
 
-### เมื่อเปิดและหา Arduino ไม่เจอ
+### 开启但未找到 Arduino 时
 
 ```
 [INFO] Hardware Mouse: Enabled - Testing connection...
@@ -93,7 +93,7 @@
 [INFO] You can manually set port in mouse_config.json
 ```
 
-### เมื่อเชื่อมต่อสำเร็จ
+### 连接成功时
 
 ```
 [INFO] Hardware Mouse: Enabled - Testing connection...
@@ -108,7 +108,7 @@
 
 ---
 
-## ⚙️ การตั้งค่า
+## ⚙️ 配置
 
 ### config.json
 
@@ -120,11 +120,11 @@
 }
 ```
 
-| ตัวแปร | ค่า | คำอธิบาย |
+| 变量 | 值 | 说明 |
 |--------|-----|---------|
-| `use_hardware_mouse` | `true` / `false` | เปิด/ปิด Hardware Mouse |
-| `hardware_mouse_port` | `"COM3"` / `null` | ระบุพอร์ต หรือ `null` เพื่อ auto-detect |
-| `hardware_mouse_auto_detect` | `true` / `false` | เปิด/ปิด auto-detection |
+| `use_hardware_mouse` | `true` / `false` | 开启/关闭硬件鼠标 |
+| `hardware_mouse_port` | `"COM3"` / `null` | 指定端口，或设为 `null` 自动检测 |
+| `hardware_mouse_auto_detect` | `true` / `false` | 开启/关闭自动检测 |
 
 ### mouse_config.json
 
@@ -134,98 +134,98 @@
 }
 ```
 
-ถ้าตั้งค่า `arduino_port` ใน mouse_config.json จะใช้พอร์ตนี้ก่อน
+如果在 mouse_config.json 中设置了 `arduino_port`，将优先使用该端口
 
 ---
 
-## 🔄 ลำดับการหาพอร์ต
+## 🔄 端口查找顺序
 
-1. ตรวจสอบ `config.json` → `hardware_mouse_port`
-2. ถ้าไม่มี → ตรวจสอบ `mouse_config.json` → `arduino_port`
-3. ถ้ายังไม่มี → **Auto-detect** (หา Arduino/Leonardo/ESP32)
-
----
-
-## 🎯 Use Cases
-
-### กรณีที่ 1: ใช้ Hardware Mouse
-
-1. เสียบ Arduino เข้า USB
-2. เปิด `config.json`
-3. ตั้งค่า `"use_hardware_mouse": true`
-4. รัน `python main.py`
-5. **Popup จะแสดงว่าเชื่อมต่อสำเร็จ** ✅
-
-### กรณีที่ 2: ไม่มี Arduino
-
-1. เปิด `config.json`
-2. ตั้งค่า `"use_hardware_mouse": true`
-3. รัน `python main.py` (ไม่มี Arduino เสียบ)
-4. **Popup จะแจ้งว่าไม่พบ Arduino** ⚠️
-5. โปรแกรมใช้ PyAutoGUI แทน
-
-### กรณีที่ 3: ปิด Hardware Mouse
-
-1. เปิด `config.json`
-2. ตั้งค่า `"use_hardware_mouse": false`
-3. รัน `python main.py`
-4. **ไม่มี Popup** (ใช้ PyAutoGUI ตั้งแต่ต้น)
+1. 检查 `config.json` → `hardware_mouse_port`
+2. 如果没有 → 检查 `mouse_config.json` → `arduino_port`
+3. 如果都没有 → **自动检测**（查找 Arduino/Leonardo/ESP32）
 
 ---
 
-## 🛠️ Troubleshooting
+## 🎯 使用场景
 
-### Popup ไม่แสดง
+### 场景1：使用硬件鼠标
 
-**สาเหตุ**: `use_hardware_mouse: false`
+1. 将 Arduino 插入 USB
+2. 打开 `config.json`
+3. 设置 `"use_hardware_mouse": true`
+4. 运行 `python main.py`
+5. **弹窗显示连接成功** ✅
 
-**แก้ไข**:
+### 场景2：没有 Arduino
+
+1. 打开 `config.json`
+2. 设置 `"use_hardware_mouse": true`
+3. 运行 `python main.py`（未插入 Arduino）
+4. **弹窗提示未找到 Arduino** ⚠️
+5. 程序自动使用 PyAutoGUI 替代
+
+### 场景3：关闭硬件鼠标
+
+1. 打开 `config.json`
+2. 设置 `"use_hardware_mouse": false`
+3. 运行 `python main.py`
+4. **无弹窗**（直接使用 PyAutoGUI）
+
+---
+
+## 🛠️ 故障排除
+
+### 弹窗未显示
+
+**原因**: `use_hardware_mouse: false`
+
+**解决方法**:
 ```json
 {
   "use_hardware_mouse": true
 }
 ```
 
-### หา Arduino ไม่เจอ
+### 找不到 Arduino
 
-**สาเหตุ**: 
-- Arduino ไม่ได้เสียบ
-- Driver ไม่ได้ติดตั้ง
-- Port ผิด
+**原因**: 
+- Arduino 未连接
+- 驱动程序未安装
+- 端口错误
 
-**แก้ไข**:
-1. เช็ค Device Manager (Windows)
-2. หาพอร์ต COM (เช่น COM3, COM4)
-3. ตั้งค่าใน `mouse_config.json`:
+**解决方法**:
+1. 检查设备管理器 (Windows)
+2. 查找 COM 端口（如 COM3, COM4）
+3. 在 `mouse_config.json` 中设置:
    ```json
    {
      "arduino_port": "COM3"
    }
    ```
 
-### เชื่อมต่อล้มเหลว
+### 连接失败
 
-**สาเหตุ**:
-- Firmware ยังไม่ได้อัพโหลด
-- พอร์ตถูกใช้โดยโปรแกรมอื่น
-- Arduino เสียหาย
+**原因**:
+- 固件未上传
+- 端口被其他程序占用
+- Arduino 损坏
 
-**แก้ไข**:
-1. อัพโหลด firmware: `cd esp32 && upload.bat`
-2. ปิดโปรแกรมที่ใช้พอร์ต COM (Arduino IDE, Serial Monitor)
-3. ถอดแล้วเสียบ Arduino ใหม่
+**解决方法**:
+1. 上传固件: `cd esp32 && upload.bat`
+2. 关闭占用 COM 端口的程序（Arduino IDE, 串口监视器）
+3. 拔出并重新插入 Arduino
 
 ---
 
-## 💻 Technical Details
+## 💻 技术细节
 
-### Function Flow
+### 函数流程
 
 ```python
 main.py
   └─> app.run()
        ├─> QtWidgets.QApplication([])
-       ├─> _test_hardware_mouse_connection()  # ← ฟังก์ชันใหม่
+       ├─> _test_hardware_mouse_connection()  # ← 新函数
        │    ├─> load_config()
        │    ├─> check use_hardware_mouse
        │    ├─> find_arduino_port()
@@ -233,70 +233,70 @@ main.py
        │    └─> return result dict
        ├─> MainWindow()
        ├─> w.show()
-       └─> QTimer.singleShot(500, show_popup)  # ← แสดง Popup
+       └─> QTimer.singleShot(500, show_popup)  # ← 显示弹窗
 ```
 
-### Result Dictionary
+### 返回结果字典
 
 ```python
 {
-    'success': bool,      # True if connected successfully
-    'enabled': bool,      # True if hardware mouse is enabled in config
-    'port': str | None,   # COM port (e.g., "COM3")
-    'version': str | None, # Firmware version (e.g., "1.1.0")
-    'message': str | None  # Message to display in popup
+    'success': bool,      # 连接成功则为 True
+    'enabled': bool,      # 配置中硬件鼠标已开启则为 True
+    'port': str | None,   # COM 端口 (例如 "COM3")
+    'version': str | None, # 固件版本 (例如 "1.1.0")
+    'message': str | None  # 弹窗显示的消息
 }
 ```
 
 ---
 
-## 🎉 ผลลัพธ์
+## 🎉 结果
 
-### ✅ ข้อดี
+### ✅ 优点
 
-1. **ไม่ต้องกังวล**: รู้ทันทีว่าเชื่อมต่อสำเร็จหรือไม่
-2. **ประหยัดเวลา**: ไม่ต้องเช็คเอง
-3. **ใช้งานง่าย**: เสียบ Arduino → เปิดโปรแกรม → เสร็จ!
-4. **Fallback**: ถ้าเชื่อมต่อไม่ได้ ใช้ PyAutoGUI แทนอัตโนมัติ
+1. **无需担心**: 立即知道是否连接成功
+2. **节省时间**: 无需手动检查
+3. **易于使用**: 插入 Arduino → 启动程序 → 完成!
+4. **回退机制**: 连接失败时自动使用 PyAutoGUI 替代
 
-### 📊 User Experience
+### 📊 用户体验
 
 ```
-เสียบ Arduino
+插入 Arduino
     ↓
-เปิดโปรแกรม (python main.py)
+启动程序 (python main.py)
     ↓
-[หน้าจอโหลด 0.5 วินาที]
+[加载画面 0.5 秒]
     ↓
-✅ Popup: "เชื่อมต่อสำเร็จ!"
+✅ 弹窗: "连接成功!"
     ↓
-กด OK
+点击确定
     ↓
-เริ่มใช้งานได้ทันที!
+立即开始使用!
 ```
 
 ---
 
-## 📚 เอกสารที่เกี่ยวข้อง
+## 📚 相关文档
 
-- `QUICKSTART_ESP32.md` - คู่มือเริ่มต้น
-- `ESP32_INTEGRATION_TASKS.md` - Task plan
-- `mouse_config.json` - Configuration file
-- `src/heartopia_painter/app.py` - Source code
-
----
-
-## 🔮 Future Improvements
-
-- [ ] เพิ่มปุ่ม "Reconnect" ใน Popup
-- [ ] แสดงรายชื่อพอร์ตที่พบทั้งหมด
-- [ ] บันทึก log การเชื่อมต่อ
-- [ ] Status indicator ใน UI (สีเขียว = connected)
+- `QUICKSTART_ESP32.md` - 入门指南
+- `ESP32_INTEGRATION_TASKS.md` - 任务计划
+- `mouse_config.json` - 配置文件
+- `src/heartopia_painter/app.py` - 源代码
 
 ---
 
-**เวอร์ชัน**: 1.0  
-**วันที่**: 15 กรกฎาคม 2026  
-**ผู้พัฒนา**: Beer-Studio  
+## 🔮 未来改进
 
-**Status**: ✅ Production Ready
+- [ ] 在弹窗中添加"重新连接"按钮
+- [ ] 显示所有检测到的端口列表
+- [ ] 记录连接日志
+- [ ] UI 中的状态指示器（绿色 = 已连接）
+
+---
+
+**版本**: 1.0  
+**日期**: 2026年7月15日  
+**开发者**: Beer-Studio  
+
+**状态**: ✅ 生产就绪

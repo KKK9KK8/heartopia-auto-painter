@@ -32,13 +32,13 @@ class AppConfig:
     canvas_preset: str = "1:1"
 
     # For 1:1 preset
-    one_to_one_precision: str = "เล็ก"
+    one_to_one_precision: str = "小"
 
     # For 16:9 preset
-    sixteen_nine_precision: str = "เล็ก"
+    sixteen_nine_precision: str = "小"
 
     # For 9:16 preset
-    nine_sixteen_precision: str = "เล็ก"
+    nine_sixteen_precision: str = "小"
 
     # Convenience: restore last session state
     last_image_path: Optional[str] = None
@@ -49,7 +49,7 @@ class AppConfig:
     last_canvas_rect_by_key: Dict[str, Rect] = field(default_factory=dict)
 
     # For T-Shirt preset
-    tshirt_part: str = "ด้านหน้า"
+    tshirt_part: str = "正面"
 
     # Painting timing (seconds). These defaults are conservative to improve click reliability.
     move_duration_s: float = 0.03
@@ -194,10 +194,10 @@ class AppConfig:
         # - later configs stored "1:1 (30x30)"
         if preset_raw == "30x30":
             cfg.canvas_preset = "1:1"
-            cfg.one_to_one_precision = "เล็ก"
+            cfg.one_to_one_precision = "小"
         elif preset_raw.startswith("1:1") and "(" in preset_raw and "30x30" in preset_raw:
             cfg.canvas_preset = "1:1"
-            cfg.one_to_one_precision = "เล็ก"
+            cfg.one_to_one_precision = "小"
         else:
             cfg.canvas_preset = preset_raw
 
@@ -216,17 +216,37 @@ class AppConfig:
         cfg.tshirt_part = str(data.get("tshirt_part", cfg.tshirt_part))
 
         # Migrate older per-key naming schemes to the new keys.
-        # Old: "1:1 (30x30)" -> New: "1:1::เล็ก"
-        if "1:1 (30x30)" in cfg.last_image_path_by_key and "1:1::เล็ก" not in cfg.last_image_path_by_key:
-            cfg.last_image_path_by_key["1:1::เล็ก"] = cfg.last_image_path_by_key["1:1 (30x30)"]
-        if "1:1 (30x30)" in cfg.last_canvas_rect_by_key and "1:1::เล็ก" not in cfg.last_canvas_rect_by_key:
-            cfg.last_canvas_rect_by_key["1:1::เล็ก"] = cfg.last_canvas_rect_by_key["1:1 (30x30)"]
+        # Old: "1:1 (30x30)" or "1:1::เล็ก" (Thai) -> New: "1:1::小" (Chinese)
+        # Migrate Thai precision keys to Chinese
+        _thai_to_chinese = {"เล็ก": "小", "กลาง": "中", "ใหญ่": "大", "ใหญ่พิเศษ": "特大"}
+        _thai_part_to_chinese = {"ด้านหน้า": "正面", "ด้านหลัง": "背面", "แขนซ้าย": "左袖", "แขนขวา": "右袖"}
+        
+        # Convert Thai precision values to Chinese
+        if cfg.one_to_one_precision in _thai_to_chinese:
+            cfg.one_to_one_precision = _thai_to_chinese[cfg.one_to_one_precision]
+        if cfg.sixteen_nine_precision in _thai_to_chinese:
+            cfg.sixteen_nine_precision = _thai_to_chinese[cfg.sixteen_nine_precision]
+        if cfg.nine_sixteen_precision in _thai_to_chinese:
+            cfg.nine_sixteen_precision = _thai_to_chinese[cfg.nine_sixteen_precision]
+        if cfg.tshirt_part in _thai_part_to_chinese:
+            cfg.tshirt_part = _thai_part_to_chinese[cfg.tshirt_part]
+        
+        # Migrate old key formats in per-key maps
+        _old_to_new_keys = {
+            "1:1 (30x30)": "1:1::小",
+            "1:1::เล็ก": "1:1::小",
+        }
+        for old_key, new_key in _old_to_new_keys.items():
+            if old_key in cfg.last_image_path_by_key and new_key not in cfg.last_image_path_by_key:
+                cfg.last_image_path_by_key[new_key] = cfg.last_image_path_by_key[old_key]
+            if old_key in cfg.last_canvas_rect_by_key and new_key not in cfg.last_canvas_rect_by_key:
+                cfg.last_canvas_rect_by_key[new_key] = cfg.last_canvas_rect_by_key[old_key]
 
         # Migrate legacy single-value fields into the per-key maps.
-        if cfg.last_image_path and "1:1::เล็ก" not in cfg.last_image_path_by_key:
-            cfg.last_image_path_by_key["1:1::เล็ก"] = cfg.last_image_path
-        if cfg.last_canvas_rect and "1:1::เล็ก" not in cfg.last_canvas_rect_by_key:
-            cfg.last_canvas_rect_by_key["1:1::เล็ก"] = cfg.last_canvas_rect
+        if cfg.last_image_path and "1:1::小" not in cfg.last_image_path_by_key:
+            cfg.last_image_path_by_key["1:1::小"] = cfg.last_image_path
+        if cfg.last_canvas_rect and "1:1::小" not in cfg.last_canvas_rect_by_key:
+            cfg.last_canvas_rect_by_key["1:1::小"] = cfg.last_canvas_rect
 
         def to_float(v, default: float) -> float:
             try:

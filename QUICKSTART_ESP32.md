@@ -1,3 +1,387 @@
+# 🚀 ESP32 快速入门手册 - 中文版
+
+## ⚡ 3 步开始（15 分钟）
+
+---
+
+## 📦 需要准备的东西
+
+### 设备（选 1 种）:
+- ✅ **Arduino Leonardo**（~300 元）- 简单，容易找到
+- ✅ **ESP32-S3**（~150 元）- **推荐！** 更便宜，更好
+- ✅ **SparkFun Pro Micro**（~400 元）- 体积小
+
+### 购买渠道:
+- 🛒 **淘宝/京东**: 搜索"Arduino Leonardo"或"ESP32-S3"
+- 🛒 **速卖通**: 100-200 元（2-4 周配送）
+- 🛒 **当地电子商店**
+
+---
+
+## ⚙️ 步骤 1: 安装 Arduino
+
+### 1.1 下载 Arduino IDE
+
+前往: https://www.arduino.cc/en/software
+
+- 点击 **Windows** → 下载
+- 按常规安装（一直点 Next）
+
+### 1.2 将 Arduino 插入电脑
+
+- 使用 USB 线（必须是**数据线**而非仅充电线）
+- Windows 会自动安装驱动
+
+### 1.3 查找 COM 端口号
+
+**方法 1: 使用设备管理器**
+1. 按 Windows + X
+2. 选择 **"设备管理器"**
+3. 展开 **"端口（COM 和 LPT）"**
+4. 找到 **"Arduino Leonardo"** 或 **"USB Serial Device"**
+5. 记下编号，如 **COM3**、**COM4**
+
+**方法 2: 使用命令**
+```cmd
+python -m serial.tools.list_ports
+```
+
+---
+
+## 📤 步骤 2: 上传代码
+
+### 2.1 打开 Arduino IDE
+
+### 2.2 设置开发板
+- **Tools** → **Board** → 选择:
+  - Arduino Leonardo（如果使用 Leonardo）
+  - ESP32S3 Dev Module（如果使用 ESP32-S3）
+
+### 2.3 选择端口
+- **Tools** → **Port** → 选择 **COM3**（或你找到的端口）
+
+### 2.4 打开文件
+- **File** → **Open**
+- 前往: `esp32\Arduino_Mouse\Arduino_Mouse.ino`
+
+### 2.5 上传
+- 点击左上角的 **→**（上传）按钮
+- 等待 10-30 秒
+- 应看到: **"Done uploading"**
+
+**如果上传失败:**
+- 快速按 Arduino 上的 **Reset** 按钮 2 次（进入 Bootloader 模式）
+- 尝试更换 USB 端口
+- 关闭 Arduino IDE 串口监视器
+
+---
+
+## ✅ 步骤 3: 测试工作
+
+### 3.1 运行测试命令
+
+打开命令提示符:
+```cmd
+python -m heartopia_painter.hardware_mouse
+```
+
+### 3.2 预期结果:
+
+```
+Hardware Mouse Controller - Test
+==================================================
+
+Available serial ports:
+  1. COM3
+     Description: Arduino Leonardo
+     Manufacturer: Arduino LLC
+
+Auto-detecting Arduino...
+Found Arduino at: COM3
+
+Connecting...
+Connected: <HardwareMouse connected=COM3 version=1.1.0>
+
+✓ All tests passed!
+```
+
+**如果看到此消息 = 成功了！** 🎉
+
+---
+
+## 🎨 步骤 4: 在程序中启用
+
+### 4.1 打开 Painter 应用
+
+```cmd
+python main.py
+```
+
+或双击: `dist\Painter_Stealth.exe`
+
+### 4.2 进入"节奏 / 可靠性"标签页
+
+### 4.3 启用功能:
+
+#### 第 1 部分: 增强时序
+- ☑ **开启增强时序**
+- 配置: **默认**（推荐）
+
+#### 第 2 部分: 硬件鼠标
+- ☑ **使用硬件鼠标（ESP32/Arduino）**
+- 端口: **COM3**（输入你找到的端口）
+
+#### 第 3 部分: 真实感功能（建议全部开启）
+- ☑ **位置抖动**（位置随机性 ±25px）
+- ☑ **微暂停**（偶尔短暂停顿）
+- ☑ **疲劳模拟**（随时间变慢）
+- ☑ **随机休息**（随机暂停 2-8 秒）
+- ⬜ **失误模拟**（偶尔点错 - 不推荐如果需要速度）
+
+### 4.4 点击"立即绘画"按钮
+
+---
+
+## 🎯 推荐配置
+
+### 🏃 快速（高风险）
+```
+- 基础延迟: 0.03s
+- 点击时长: 0.03s
+- 移动: 0.2s
+- 适用于: 测试、快速绘画
+- 安全级别: ⚠️ 中等
+```
+
+### ✅ 默认（标准 - 推荐！）
+```
+- 基础延迟: 0.05s
+- 点击时长: 0.05s
+- 移动: 0.3s
+- 适用于: 正常使用
+- 安全级别: ✅ 高
+```
+
+### 🛡️ 谨慎（最安全）
+```
+- 基础延迟: 0.10s
+- 点击时长: 0.08s
+- 移动: 0.5s
+- 适用于: 非常严格的游戏
+- 安全级别: ✅✅ 最高
+```
+
+---
+
+## 🔧 常见问题解决
+
+### ❌ 找不到 Arduino
+
+**解决方法:**
+1. 检查 USB 线（必须是数据线）
+2. 尝试其他 USB 端口
+3. 拔掉再重新插入
+4. 重启电脑
+5. 从 arduino.cc 安装 Arduino Leonardo 驱动
+
+**检查命令:**
+```cmd
+python -m serial.tools.list_ports
+```
+
+---
+
+### ❌ 上传失败
+
+**错误信息:**
+```
+avrdude: ser_open(): can't open device
+```
+
+**解决方法:**
+1. 关闭 Arduino IDE 串口监视器
+2. 关闭使用 COM 端口的程序
+3. 快速按 Arduino 上的 **Reset** 按钮 2 次
+4. 立即重新上传（8 秒内）
+
+---
+
+### ❌ 鼠标不移动
+
+**检查:**
+1. Arduino 上的 LED 灯是否亮？
+2. 设备管理器中是否看到"Arduino Leonardo"？
+3. 上传是否成功？
+
+**解决方法:**
+```cmd
+# 测试移动
+python -c "from heartopia_painter.hardware_mouse import HardwareMouse; import time; m = HardwareMouse(); m.connect(); m.move(100, 0); time.sleep(1); m.move(-100, 0)"
+```
+
+---
+
+### ❌ "Permission Denied" 或 "Access Denied"
+
+**原因:** 有其他程序正在使用 COM 端口
+
+**解决方法:**
+1. 关闭 Arduino IDE
+2. 关闭所有串口监视器
+3. 关闭其他 Python 程序
+4. 重试
+
+---
+
+## 📊 安全性对比
+
+| 模式 | 速度 | 安全性 | 适用于 |
+|------|------|--------|--------|
+| **仅 PyAutoGUI** | ⚡⚡⚡ 100% | ⚠️ 低 | 仅测试 |
+| **+ 延迟系统** | ⚡⚡ 80% | ⚠️ 中等 | 一般游戏 |
+| **+ 硬件鼠标** | ⚡⚡ 85% | ✅ 高 | 安全游戏 |
+| **+ 所有功能** | ⚡ 70% | ✅✅ 最高 | **推荐！** |
+
+---
+
+## ⚙️ 高级设置（mouse_config.json）
+
+高级用户可修改文件:
+```
+mouse_config.json
+```
+
+### 配置示例:
+
+```json
+{
+  "arduino_port": "COM3",
+  "click_randomness_px": 25,
+  
+  "enable_fatigue": true,
+  "fatigue_slowdown_per_100_actions": 0.02,
+  
+  "enable_breaks": true,
+  "break_probability_per_100_actions": 0.15,
+  "break_min_actions": 50,
+  "break_max_actions": 200,
+  "break_duration_seconds_min": 2.0,
+  "break_duration_seconds_max": 8.0,
+  
+  "enable_mistakes": false,
+  "mistake_probability": 0.01,
+  
+  "session_time_limit_hours": 3.0,
+  "dpi_calibration": 1.0
+}
+```
+
+### 各项含义:
+
+| 参数 | 推荐值 | 说明 |
+|------|--------|------|
+| `arduino_port` | "COM3" | Arduino 端口 |
+| `click_randomness_px` | 25 | 点击随机性 ±25 像素 |
+| `enable_fatigue` | true | 随时间疲劳 |
+| `fatigue_slowdown_per_100_actions` | 0.02 | 每 100 次点击慢 2% |
+| `enable_breaks` | true | 随机休息 |
+| `break_probability_per_100_actions` | 0.15 | 每 100 次点击 15% 几率休息 |
+| `break_duration_seconds_min` | 2.0 | 最短休息 2 秒 |
+| `break_duration_seconds_max` | 8.0 | 最长休息 8 秒 |
+| `enable_mistakes` | false | 模拟点击错误 |
+| `session_time_limit_hours` | 3.0 | 限制 3 小时 |
+
+---
+
+## 🎮 使用技巧
+
+### ✅ 应该做:
+1. 使用"默认"或"谨慎"配置
+2. 开启所有功能（除了失误）
+3. 设置 2-3 小时时间限制
+4. 每 3 小时休息（或系统停止时）
+5. 每次使用前检查 Arduino
+
+### ❌ 不应该做:
+1. 长时间使用"快速"配置
+2. 关闭真实感功能
+3. 连续绘画超过 4 小时
+4. 整夜放任不管
+5. 在同一台电脑上同时使用多个账号
+
+---
+
+## 📞 需要帮助？
+
+### 更多文档:
+- `ESP32_INTEGRATION_GUIDE.md` - 完整指南（英文）
+- `DELAY_SYSTEM_README.md` - 延迟系统详解
+- `esp32/README_SETUP.txt` - ESP32 设置
+
+### 实用命令:
+
+**测试 Arduino:**
+```cmd
+python -m heartopia_painter.hardware_mouse
+```
+
+**查看所有端口:**
+```cmd
+python -m serial.tools.list_ports
+```
+
+**运行程序:**
+```cmd
+python main.py
+```
+
+**构建 EXE:**
+```cmd
+build_stealth.bat
+```
+
+---
+
+## ✅ 就绪检查清单
+
+开始绘画前，确认:
+
+- [ ] 已购买 Arduino Leonardo / ESP32
+- [ ] 已安装 Arduino IDE
+- [ ] 代码上传成功（看到"Done uploading"）
+- [ ] 测试通过（`python -m heartopia_painter.hardware_mouse`）
+- [ ] 已确认 COM 端口（如 COM3）
+- [ ] 已在应用中启用增强时序
+- [ ] 已启用硬件鼠标
+- [ ] 已输入端口
+- [ ] 已选择默认配置
+- [ ] 已勾选所有功能（位置抖动、微暂停、疲劳、休息）
+- [ ] 测试绘画成功
+
+**如果全部勾选 = 已可使用！** 🚀
+
+---
+
+## 🎉 恭喜！
+
+您已准备好使用 **硬件鼠标**！
+
+### 获得的优势:
+- ✅ 几乎无法被检测
+- ✅ 移动像真人一样自然
+- ✅ 节奏像真正的人类
+- ✅ 不被反作弊系统封禁
+
+### 开始绘画吧！🎨
+
+---
+
+**版本**: 1.0  
+**最后更新**: 2026年7月15日  
+**开发者**: Beer-Studio  
+**状态**: ✅ 可用
+
+**有问题？** 查看: `docs/technical/ESP32_INTEGRATION_GUIDE.md`
 # 🚀 คู่มือเริ่มต้นใช้งาน ESP32 - ฉบับภาษาไทย
 
 ## ⚡ เริ่มต้นใน 3 ขั้นตอน (15 นาที)

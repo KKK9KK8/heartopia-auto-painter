@@ -742,7 +742,7 @@ class StatusOverlay(QtWidgets.QWidget):
         painter.setPen(QtGui.QColor(255, 255, 255, 240))
         painted_txt = ""
         if self._grid_w > 0 and self._grid_h > 0:
-            painted_txt = f"\nวาดแล้ว: {self._painted_count}/{self._grid_w * self._grid_h}"
+            painted_txt = f"\n已绘制: {self._painted_count}/{self._grid_w * self._grid_h}"
         painter.drawText(
             text_box.adjusted(10, 8, -10, -8),
             QtCore.Qt.AlignmentFlag.AlignCenter | QtCore.Qt.AlignmentFlag.AlignTop,

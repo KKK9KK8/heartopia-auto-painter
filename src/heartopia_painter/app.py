@@ -19,44 +19,44 @@ from .paint import PainterOptions, erase_canvas, paint_grid
 ONE_TO_ONE_PRESET_NAME = "1:1"
 SIXTEEN_NINE_PRESET_NAME = "16:9"
 NINE_SIXTEEN_PRESET_NAME = "9:16"
-TSHIRT_PRESET_NAME = "เสื้อยืด"
+TSHIRT_PRESET_NAME = "T恤"
 
 ONE_TO_ONE_PRECISIONS: dict[str, Tuple[int, int]] = {
-    "เล็ก": (30, 30),
-    "กลาง": (50, 50),
-    "ใหญ่": (100, 100),
-    "ใหญ่พิเศษ": (150, 150),
+    "小": (30, 30),
+    "中": (50, 50),
+    "大": (100, 100),
+    "特大": (150, 150),
 }
 
 SIXTEEN_NINE_PRECISIONS: dict[str, Tuple[int, int]] = {
-    "เล็ก": (30, 18),
-    "กลาง": (50, 28),
-    "ใหญ่": (100, 56),
-    "ใหญ่พิเศษ": (150, 84),
+    "小": (30, 18),
+    "中": (50, 28),
+    "大": (100, 56),
+    "特大": (150, 84),
 }
 
 # Portrait presets (9:16) — widths x heights provided by user
 NINE_SIXTEEN_PRECISIONS: dict[str, Tuple[int, int]] = {
-    "เล็ก": (18, 30),
-    "กลาง": (28, 50),
-    "ใหญ่": (56, 100),
-    "ใหญ่พิเศษ": (84, 150),
+    "小": (18, 30),
+    "中": (28, 50),
+    "大": (56, 100),
+    "特大": (84, 150),
 }
 
 TSHIRT_PARTS: dict[str, Tuple[int, int]] = {
-    "ด้านหน้า": (64, 80),
-    "ด้านหลัง": (64, 80),
-    "แขนซ้าย": (64, 48),
-    "แขนขวา": (64, 48),
+    "正面": (64, 80),
+    "背面": (64, 80),
+    "左袖": (64, 48),
+    "右袖": (64, 48),
 }
 
 
 def selection_key(preset: str, variant: Optional[str]) -> str:
     if preset in {ONE_TO_ONE_PRESET_NAME, SIXTEEN_NINE_PRESET_NAME, NINE_SIXTEEN_PRESET_NAME}:
-        precision = variant or "เล็ก"
+        precision = variant or "小"
         return f"{preset}::{precision}"
     if preset == TSHIRT_PRESET_NAME:
-        return f"{preset}::{variant or 'ด้านหน้า'}"
+        return f"{preset}::{variant or '正面'}"
     return preset
 
 
@@ -93,7 +93,7 @@ class MainWindow(QtWidgets.QMainWindow):
         super().__init__()
         self.setWindowTitle("Beer-Studio | Painter For Heartopia")
 
-        self.statusBar().showMessage("พร้อมใช้งาน")
+        self.statusBar().showMessage("就绪")
 
         self._config_path = default_config_path()
         self._cfg = load_config(self._config_path)
@@ -205,22 +205,32 @@ class MainWindow(QtWidgets.QMainWindow):
         try:
             from pynput import keyboard  # type: ignore
         except Exception:
-            self.statusBar().showMessage("ปุ่มหยุด ESC ไม่พร้อมใช้งาน (pynput import failed)", 5000)
+            self.statusBar().showMessage("ESC 停止按钮不可用 (pynput 导入失败)", 5000)
             return
 
         # Stop any previous listener.
         self._stop_esc_listener()
 
+        # Grace period: ignore ESC events for 2 seconds after starting.
+        # This prevents the game window from triggering a false pause
+        # when it sends ESC-like events upon gaining focus.
+        import time as _time
+        _esc_start_time = _time.monotonic()
+        _ESC_GRACE_SECONDS = 2.0
+
         def on_press(key):
             try:
                 if key == keyboard.Key.esc:
+                    # Ignore ESC during the grace period (game focus events).
+                    if (_time.monotonic() - _esc_start_time) < _ESC_GRACE_SECONDS:
+                        return None
                     # Pause painting immediately (worker thread checks should_stop).
                     self._stop_reason = "pause"
                     self._stop_flag = True
 
                     # Stop listening so we don't re-trigger.
                     try:
-                        self._run_on_ui_thread(lambda: self.statusBar().showMessage("กำลังหยุดชั่วคราว…", 1500))
+                        self._run_on_ui_thread(lambda: self.statusBar().showMessage("正在暂停…", 1500))
                     except Exception:
                         pass
                     return False  # stop listener
@@ -228,22 +238,15 @@ class MainWindow(QtWidgets.QMainWindow):
                 return None
             return None
 
-        # On some Windows setups, suppress=True can fail (or require elevated privileges).
-        # Prefer suppression to avoid ESC closing dialogs, but fall back if needed.
+        # Use suppress=False to avoid interfering with game keyboard input.
         try:
-            self._esc_listener = keyboard.Listener(on_press=on_press, suppress=True)
+            self._esc_listener = keyboard.Listener(on_press=on_press, suppress=False)
             self._esc_listener.daemon = True
             self._esc_listener.start()
-            self.statusBar().showMessage("ปุ่ม ESC พร้อมใช้งาน (ถูกยับยั้ง)", 2500)
+            self.statusBar().showMessage("ESC 键已就绪", 2500)
         except Exception:
-            try:
-                self._esc_listener = keyboard.Listener(on_press=on_press, suppress=False)
-                self._esc_listener.daemon = True
-                self._esc_listener.start()
-                self.statusBar().showMessage("ปุ่ม ESC พร้อมใช้งาน", 2500)
-            except Exception:
-                self._esc_listener = None
-                self.statusBar().showMessage("ปุ่มหยุด ESC ไม่พร้อมใช้งาน (listener failed)", 5000)
+            self._esc_listener = None
+            self.statusBar().showMessage("ESC 停止按钮不可用 (监听器启动失败)", 5000)
 
     def _stop_esc_listener(self) -> None:
         try:
@@ -271,14 +274,14 @@ class MainWindow(QtWidgets.QMainWindow):
         tab_timing = QtWidgets.QWidget()
         tab_timing_layout = QtWidgets.QVBoxLayout(tab_timing)
 
-        tabs.addTab(tab_main, "หลัก")
-        tabs.addTab(tab_cfg, "การตั้งค่าปุ่มและสี")
-        tabs.addTab(tab_timing, "จังหวะ / ความน่าเชื่อถือ")
+        tabs.addTab(tab_main, "主页")
+        tabs.addTab(tab_cfg, "按钮和颜色设置")
+        tabs.addTab(tab_timing, "节奏 / 可靠性")
 
         # Image load
         row1 = QtWidgets.QHBoxLayout()
-        self.btn_load = QtWidgets.QPushButton("นำเข้าภาพ…")
-        self.lbl_image = QtWidgets.QLabel("ยังไม่ได้โหลดภาพ")
+        self.btn_load = QtWidgets.QPushButton("导入图片…")
+        self.lbl_image = QtWidgets.QLabel("未加载图片")
         self.lbl_image.setTextInteractionFlags(QtCore.Qt.TextInteractionFlag.TextSelectableByMouse)
         row1.addWidget(self.btn_load)
         row1.addWidget(self.lbl_image, 1)
@@ -286,69 +289,69 @@ class MainWindow(QtWidgets.QMainWindow):
 
         # Preset / Precision / Part
         row2 = QtWidgets.QHBoxLayout()
-        row2.addWidget(QtWidgets.QLabel("Canvas preset:"))
+        row2.addWidget(QtWidgets.QLabel("画布预设:"))
         self.cbo_preset = QtWidgets.QComboBox()
         self.cbo_preset.addItems([ONE_TO_ONE_PRESET_NAME, SIXTEEN_NINE_PRESET_NAME, NINE_SIXTEEN_PRESET_NAME, TSHIRT_PRESET_NAME])
         row2.addWidget(self.cbo_preset, 1)
 
-        self.lbl_precision = QtWidgets.QLabel("ความละเอียด:")
+        self.lbl_precision = QtWidgets.QLabel("精度:")
         self.cbo_precision = QtWidgets.QComboBox()
         self.cbo_precision.addItems(list(ONE_TO_ONE_PRECISIONS.keys()))
         row2.addWidget(self.lbl_precision)
         row2.addWidget(self.cbo_precision)
 
-        self.lbl_part = QtWidgets.QLabel("ส่วน:")
+        self.lbl_part = QtWidgets.QLabel("部位:")
         self.cbo_part = QtWidgets.QComboBox()
         self.cbo_part.addItems(list(TSHIRT_PARTS.keys()))
         row2.addWidget(self.lbl_part)
         row2.addWidget(self.cbo_part)
 
-        self.btn_select_canvas = QtWidgets.QPushButton("เลือกพื้นที่ Canvas…")
+        self.btn_select_canvas = QtWidgets.QPushButton("选择画布区域…")
         row2.addWidget(self.btn_select_canvas)
 
-        self.btn_select_canvas_fixed = QtWidgets.QPushButton("กำหนด W, H เอง")
-        self.btn_select_canvas_fixed.setToolTip("กำหนดขนาดกรอบ แล้วลากวางให้ตรงกับ Canvas")
+        self.btn_select_canvas_fixed = QtWidgets.QPushButton("自定义宽高")
+        self.btn_select_canvas_fixed.setToolTip("自定义框架大小，然后拖动对齐画布")
         row2.addWidget(self.btn_select_canvas_fixed)
         tab_main_layout.addLayout(row2)
 
-        self.lbl_canvas = QtWidgets.QLabel("Canvas: ยังไม่ได้เลือก")
+        self.lbl_canvas = QtWidgets.QLabel("画布: 未选择")
         tab_main_layout.addWidget(self.lbl_canvas)
 
-        self.lbl_global_buttons = QtWidgets.QLabel("ปุ่มพาเลต: ยังไม่ได้ตั้งค่า")
+        self.lbl_global_buttons = QtWidgets.QLabel("调色板按钮: 未设置")
         self.lbl_global_buttons.setWordWrap(True)
         tab_main_layout.addWidget(self.lbl_global_buttons)
 
         # Config
-        cfg_group = QtWidgets.QGroupBox("การตั้งค่าสี")
+        cfg_group = QtWidgets.QGroupBox("颜色设置")
         cfg_layout = QtWidgets.QVBoxLayout(cfg_group)
 
         row_cfg1 = QtWidgets.QHBoxLayout()
-        self.btn_set_shades_button = QtWidgets.QPushButton("ตั้งค่าปุ่มแผงสี")
-        self.btn_set_back_button = QtWidgets.QPushButton("ตั้งค่าปุ่มย้อนกลับ")
-        self.btn_show_main_overlay = QtWidgets.QPushButton("แสดงสีหลัก")
+        self.btn_set_shades_button = QtWidgets.QPushButton("设置色板按钮")
+        self.btn_set_back_button = QtWidgets.QPushButton("设置返回按钮")
+        self.btn_show_main_overlay = QtWidgets.QPushButton("显示主色")
         row_cfg1.addWidget(self.btn_set_shades_button)
         row_cfg1.addWidget(self.btn_set_back_button)
         row_cfg1.addWidget(self.btn_show_main_overlay)
         cfg_layout.addLayout(row_cfg1)
 
         row_cfg_tools = QtWidgets.QHBoxLayout()
-        self.btn_set_paint_tool = QtWidgets.QPushButton("ตั้งค่าปุ่มเครื่องมือวาด")
-        self.btn_set_bucket_tool = QtWidgets.QPushButton("ตั้งค่าปุ่มเครื่องมือถัง")
+        self.btn_set_paint_tool = QtWidgets.QPushButton("设置画笔按钮")
+        self.btn_set_bucket_tool = QtWidgets.QPushButton("设置油漆桶按钮")
         row_cfg_tools.addWidget(self.btn_set_paint_tool)
         row_cfg_tools.addWidget(self.btn_set_bucket_tool)
         cfg_layout.addLayout(row_cfg_tools)
 
         row_cfg_tools2 = QtWidgets.QHBoxLayout()
-        self.btn_set_eraser_tool = QtWidgets.QPushButton("ตั้งค่าปุ่มเครื่องมือลบ")
-        self.btn_set_eraser_thick_up = QtWidgets.QPushButton("ตั้งค่าปุ่มเพิ่มความหนาลบ")
+        self.btn_set_eraser_tool = QtWidgets.QPushButton("设置橡皮擦按钮")
+        self.btn_set_eraser_thick_up = QtWidgets.QPushButton("设置橡皮擦加粗按钮")
         row_cfg_tools2.addWidget(self.btn_set_eraser_tool)
         row_cfg_tools2.addWidget(self.btn_set_eraser_thick_up)
         cfg_layout.addLayout(row_cfg_tools2)
 
         row_cfg2 = QtWidgets.QHBoxLayout()
-        self.btn_add_color = QtWidgets.QPushButton("ตั้งค่าสีใหม่…")
-        self.btn_remove_color = QtWidgets.QPushButton("ลบที่เลือก")
-        self.btn_fix_swap_rb = QtWidgets.QPushButton("แก้ไขสี: สลับ R/B")
+        self.btn_add_color = QtWidgets.QPushButton("添加新颜色…")
+        self.btn_remove_color = QtWidgets.QPushButton("删除选中")
+        self.btn_fix_swap_rb = QtWidgets.QPushButton("修复颜色: 交换R/B")
         row_cfg2.addWidget(self.btn_add_color)
         row_cfg2.addWidget(self.btn_remove_color)
         row_cfg2.addWidget(self.btn_fix_swap_rb)
@@ -358,7 +361,7 @@ class MainWindow(QtWidgets.QMainWindow):
         cfg_layout.addWidget(self.lst_colors)
 
         self.lbl_cfg_hint = QtWidgets.QLabel(
-            "เคล็ดลับ: ตั้งค่า Windows Mode ให้อยู่กลางจอ ขนาด 1920x1080 หรือ 1600x900"
+            "提示: 将 Windows 模式设置为屏幕居中，分辨率 1920x1080 或 1600x900"
         )
         self.lbl_cfg_hint.setWordWrap(True)
         cfg_layout.addWidget(self.lbl_cfg_hint)
@@ -368,7 +371,7 @@ class MainWindow(QtWidgets.QMainWindow):
         tab_cfg_layout.addStretch(1)
 
         # Timing / reliability (tab)
-        timing = QtWidgets.QGroupBox("จังหวะ / ความน่าเชื่อถือ")
+        timing = QtWidgets.QGroupBox("节奏 / 可靠性")
         tlay = QtWidgets.QGridLayout(timing)
 
         def ms_spin(min_ms: int, max_ms: int, step_ms: int):
@@ -385,11 +388,11 @@ class MainWindow(QtWidgets.QMainWindow):
         self.spin_shade = ms_spin(0, 2000, 10)
         self.spin_row = ms_spin(0, 5000, 10)
 
-        self.chk_drag = QtWidgets.QCheckBox("จังหวะข้างเคียง (คลิกเร็ว)")
+        self.chk_drag = QtWidgets.QCheckBox("相邻节奏 (快速点击)")
         self.spin_drag_step = ms_spin(0, 200, 1)
         self.spin_after_drag = ms_spin(0, 2000, 10)
 
-        self.chk_verify = QtWidgets.QCheckBox("ตรวจสอบ (วาดซ้ำที่พลาด)")
+        self.chk_verify = QtWidgets.QCheckBox("验证 (修复遗漏)")
         self.spin_verify_tol = QtWidgets.QSpinBox()
         self.spin_verify_tol.setRange(0, 255)
         self.spin_verify_tol.setSingleStep(1)
@@ -399,43 +402,43 @@ class MainWindow(QtWidgets.QMainWindow):
         self.spin_verify_passes.setSingleStep(1)
         self.spin_verify_passes.setSuffix(" passes")
 
-        self.chk_verify_streaming = QtWidgets.QCheckBox("ตรวจสอบขณะวาด (หน่วงเวลา)")
+        self.chk_verify_streaming = QtWidgets.QCheckBox("绘画时验证 (延迟)")
         self.spin_verify_lag = QtWidgets.QSpinBox()
         self.spin_verify_lag.setRange(0, 500)
         self.spin_verify_lag.setSingleStep(1)
         self.spin_verify_lag.setSuffix(" cells")
 
-        self.chk_verify_auto_recover = QtWidgets.QCheckBox("กู้คืนอัตโนมัติ (ข้ามการตรวจสอบที่ติด)")
+        self.chk_verify_auto_recover = QtWidgets.QCheckBox("自动恢复 (跳过卡住的验证)")
 
-        self.chk_status_overlay = QtWidgets.QCheckBox("แสดงสถานะในเกม")
+        self.chk_status_overlay = QtWidgets.QCheckBox("游戏内显示状态")
 
-        tlay.addWidget(QtWidgets.QLabel("ระยะเวลาเคลื่อนที่เมาส์:"), 0, 0)
+        tlay.addWidget(QtWidgets.QLabel("鼠标移动时长:"), 0, 0)
         tlay.addWidget(self.spin_move, 0, 1)
-        tlay.addWidget(QtWidgets.QLabel("กดค้างเมาส์:"), 1, 0)
+        tlay.addWidget(QtWidgets.QLabel("鼠标按住时长:"), 1, 0)
         tlay.addWidget(self.spin_down, 1, 1)
-        tlay.addWidget(QtWidgets.QLabel("หน่วงเวลาหลังคลิก:"), 2, 0)
+        tlay.addWidget(QtWidgets.QLabel("点击后延迟:"), 2, 0)
         tlay.addWidget(self.spin_after, 2, 1)
-        tlay.addWidget(QtWidgets.QLabel("หลังเปิดแผงสี:"), 0, 2)
+        tlay.addWidget(QtWidgets.QLabel("色板打开后:"), 0, 2)
         tlay.addWidget(self.spin_panel, 0, 3)
-        tlay.addWidget(QtWidgets.QLabel("หลังเลือกสี:"), 1, 2)
+        tlay.addWidget(QtWidgets.QLabel("选色后:"), 1, 2)
         tlay.addWidget(self.spin_shade, 1, 3)
-        tlay.addWidget(QtWidgets.QLabel("หน่วงเวลาแถว:"), 2, 2)
+        tlay.addWidget(QtWidgets.QLabel("行间延迟:"), 2, 2)
         tlay.addWidget(self.spin_row, 2, 3)
 
         tlay.addWidget(self.chk_drag, 3, 0, 1, 2)
-        tlay.addWidget(QtWidgets.QLabel("หน่วงเวลาจังหวะ:"), 3, 2)
+        tlay.addWidget(QtWidgets.QLabel("节奏间隔:"), 3, 2)
         tlay.addWidget(self.spin_drag_step, 3, 3)
-        tlay.addWidget(QtWidgets.QLabel("หน่วงเวลาหลังจังหวะ:"), 4, 2)
+        tlay.addWidget(QtWidgets.QLabel("节奏后延迟:"), 4, 2)
         tlay.addWidget(self.spin_after_drag, 4, 3)
 
         tlay.addWidget(self.chk_verify, 4, 0, 1, 2)
-        tlay.addWidget(QtWidgets.QLabel("ค่าความคลาดเคลื่อน:"), 5, 2)
+        tlay.addWidget(QtWidgets.QLabel("容差值:"), 5, 2)
         tlay.addWidget(self.spin_verify_tol, 5, 3)
-        tlay.addWidget(QtWidgets.QLabel("จำนวนครั้งสูงสุด:"), 6, 2)
+        tlay.addWidget(QtWidgets.QLabel("最大次数:"), 6, 2)
         tlay.addWidget(self.spin_verify_passes, 6, 3)
 
         tlay.addWidget(self.chk_verify_streaming, 5, 0, 1, 2)
-        tlay.addWidget(QtWidgets.QLabel("หน่วงเวลาตรวจสอบ:"), 6, 0)
+        tlay.addWidget(QtWidgets.QLabel("验证延迟:"), 6, 0)
         tlay.addWidget(self.spin_verify_lag, 6, 1)
 
         tlay.addWidget(self.chk_verify_auto_recover, 7, 2, 1, 2)
@@ -445,41 +448,41 @@ class MainWindow(QtWidgets.QMainWindow):
         tab_timing_layout.addWidget(timing)
 
         # Enhanced timing section
-        enhanced_group = QtWidgets.QGroupBox("Enhanced Timing & Hardware Mouse (ขั้นสูง)")
+        enhanced_group = QtWidgets.QGroupBox("增强时序和硬件鼠标 (高级)")
         elay = QtWidgets.QVBoxLayout(enhanced_group)  # Changed to VBoxLayout for better organization
 
         # Row 1: Enhanced Timing + Profile
         row_timing = QtWidgets.QHBoxLayout()
-        self.chk_enhanced_timing = QtWidgets.QCheckBox("เปิดใช้ Enhanced Timing")
-        self.chk_enhanced_timing.setToolTip("เปิดใช้ระบบ delay แบบ human-like + randomization")
+        self.chk_enhanced_timing = QtWidgets.QCheckBox("启用增强时序")
+        self.chk_enhanced_timing.setToolTip("启用类人延迟系统 + 随机化")
         row_timing.addWidget(self.chk_enhanced_timing)
-        row_timing.addWidget(QtWidgets.QLabel("โปรไฟล์:"))
+        row_timing.addWidget(QtWidgets.QLabel("配置文件:"))
         self.cbo_delay_profile = QtWidgets.QComboBox()
         self.cbo_delay_profile.addItems(["Fast", "Default", "Careful"])
-        self.cbo_delay_profile.setToolTip("โปรไฟล์ความเร็ว: Fast=เร็วสุด, Default=ปกติ, Careful=ช้าแต่ปลอดภัย")
+        self.cbo_delay_profile.setToolTip("速度配置: Fast=最快, Default=默认, Careful=慢但安全")
         row_timing.addWidget(self.cbo_delay_profile)
         row_timing.addStretch(1)
         elay.addLayout(row_timing)
 
         # Row 2: Hardware Mouse + Port + Refresh
         row_hardware = QtWidgets.QHBoxLayout()
-        self.chk_hardware_mouse = QtWidgets.QCheckBox("ใช้ Hardware Mouse (ESP32/Arduino)")
-        self.chk_hardware_mouse.setToolTip("ใช้ Arduino/ESP32 เป็นเมาส์จริง (ต้องเชื่อมต่อและอัพโหลดโค้ดก่อน)")
+        self.chk_hardware_mouse = QtWidgets.QCheckBox("使用硬件鼠标 (ESP32/Arduino)")
+        self.chk_hardware_mouse.setToolTip("使用 Arduino/ESP32 作为真实鼠标 (需先连接并上传代码)")
         row_hardware.addWidget(self.chk_hardware_mouse)
         
-        row_hardware.addWidget(QtWidgets.QLabel("พอร์ต:"))
+        row_hardware.addWidget(QtWidgets.QLabel("端口:"))
         
         # Port selection (ComboBox instead of LineEdit)
         self.cbo_mouse_port = QtWidgets.QComboBox()
         self.cbo_mouse_port.setEditable(True)
-        self.cbo_mouse_port.setToolTip("เลือก COM port สำหรับ Arduino/ESP32")
-        self.cbo_mouse_port.lineEdit().setPlaceholderText("เลือกพอร์ต...")
+        self.cbo_mouse_port.setToolTip("选择 Arduino/ESP32 的 COM 端口")
+        self.cbo_mouse_port.lineEdit().setPlaceholderText("选择端口...")
         self.cbo_mouse_port.setMinimumWidth(200)
         row_hardware.addWidget(self.cbo_mouse_port)
         
         # Refresh button
         self.btn_refresh_ports = QtWidgets.QPushButton("🔄")
-        self.btn_refresh_ports.setToolTip("รีเฟรชรายการพอร์ต (สแกนหา Arduino/ESP32 ที่เชื่อมต่อ)")
+        self.btn_refresh_ports.setToolTip("刷新端口列表 (扫描已连接的 Arduino/ESP32)")
         self.btn_refresh_ports.setMaximumWidth(40)
         row_hardware.addWidget(self.btn_refresh_ports)
         
@@ -489,11 +492,11 @@ class MainWindow(QtWidgets.QMainWindow):
         # Row 3: Checkboxes (Position Jitter, Micro Pauses, etc.)
         row_options1 = QtWidgets.QHBoxLayout()
         self.chk_position_jitter = QtWidgets.QCheckBox("Position Jitter")
-        self.chk_position_jitter.setToolTip("เพิ่มความสุ่มตำแหน่งเล็กน้อย (±2px)")
+        self.chk_position_jitter.setToolTip("添加微小的位置随机性 (±2px)")
         row_options1.addWidget(self.chk_position_jitter)
         
         self.chk_micro_pauses = QtWidgets.QCheckBox("Micro Pauses")
-        self.chk_micro_pauses.setToolTip("หยุดชั่วครู่บางครั้ง (เลียนแบบคนจริง)")
+        self.chk_micro_pauses.setToolTip("偶尔短暂停顿 (模拟真人行为)")
         row_options1.addWidget(self.chk_micro_pauses)
         row_options1.addStretch(1)
         elay.addLayout(row_options1)
@@ -501,15 +504,15 @@ class MainWindow(QtWidgets.QMainWindow):
         # Row 4: Advanced human-like behavior
         row_options2 = QtWidgets.QHBoxLayout()
         self.chk_fatigue = QtWidgets.QCheckBox("Fatigue Simulation")
-        self.chk_fatigue.setToolTip("จำลองความเหนื่อย: ยิ่งทำนานยิ่งช้าลง")
+        self.chk_fatigue.setToolTip("模拟疲劳: 操作越久速度越慢")
         row_options2.addWidget(self.chk_fatigue)
         
         self.chk_breaks = QtWidgets.QCheckBox("Random Breaks")
-        self.chk_breaks.setToolTip("หยุดพักสั้นๆ แบบสุ่ม (เลียนแบบคนจริง)")
+        self.chk_breaks.setToolTip("随机短暂休息 (模拟真人行为)")
         row_options2.addWidget(self.chk_breaks)
         
         self.chk_mistakes = QtWidgets.QCheckBox("Mistake Simulation")
-        self.chk_mistakes.setToolTip("จำลองความผิดพลาด: บางครั้งคลิกพลาดแล้วคลิกใหม่")
+        self.chk_mistakes.setToolTip("模拟失误: 偶尔点错然后重新点击")
         row_options2.addWidget(self.chk_mistakes)
         row_options2.addStretch(1)
         elay.addLayout(row_options2)
@@ -523,8 +526,8 @@ class MainWindow(QtWidgets.QMainWindow):
         # Row 5: Save button (at the bottom)
         row_save = QtWidgets.QHBoxLayout()
         row_save.addStretch(1)
-        self.btn_save_port = QtWidgets.QPushButton("💾 บันทึกการตั้งค่า")
-        self.btn_save_port.setToolTip("บันทึกพอร์ตที่เลือกลง config")
+        self.btn_save_port = QtWidgets.QPushButton("💾 保存设置")
+        self.btn_save_port.setToolTip("保存所选端口到配置文件")
         self.btn_save_port.setMinimumWidth(150)
         row_save.addWidget(self.btn_save_port)
         row_save.addStretch(1)
@@ -535,47 +538,47 @@ class MainWindow(QtWidgets.QMainWindow):
         tab_timing_layout.addStretch(1)
 
         # Paint (main tab)
-        paint_group = QtWidgets.QGroupBox("วาด")
+        paint_group = QtWidgets.QGroupBox("绘画")
         paint_layout = QtWidgets.QVBoxLayout(paint_group)
 
         rowm = QtWidgets.QHBoxLayout()
-        rowm.addWidget(QtWidgets.QLabel("วิธี:"))
+        rowm.addWidget(QtWidgets.QLabel("方式:"))
         self.cbo_paint_mode = QtWidgets.QComboBox()
-        self.cbo_paint_mode.addItems(["วาดตามแถว", "วาดตามสี"])
+        self.cbo_paint_mode.addItems(["按行绘画", "按色绘画"])
         rowm.addWidget(self.cbo_paint_mode)
         rowm.addStretch(1)
         paint_layout.addLayout(rowm)
 
         row_bucket = QtWidgets.QHBoxLayout()
-        self.chk_bucket_fill = QtWidgets.QCheckBox("เติมถังสีที่ใช้มากที่สุดก่อน")
+        self.chk_bucket_fill = QtWidgets.QCheckBox("优先填充最大区域的油漆桶")
         self.spin_bucket_min = QtWidgets.QSpinBox()
         self.spin_bucket_min.setRange(0, 100000)
         self.spin_bucket_min.setSingleStep(10)
-        self.spin_bucket_min.setSuffix(" ช่องต่ำสุด")
+        self.spin_bucket_min.setSuffix(" 最小格数")
         row_bucket.addWidget(self.chk_bucket_fill)
         row_bucket.addStretch(1)
-        row_bucket.addWidget(QtWidgets.QLabel("ค่าขั้นต่ำ:"))
+        row_bucket.addWidget(QtWidgets.QLabel("最小值:"))
         row_bucket.addWidget(self.spin_bucket_min)
         paint_layout.addLayout(row_bucket)
 
         row_bucket2 = QtWidgets.QHBoxLayout()
-        self.chk_bucket_regions = QtWidgets.QCheckBox("เติมถังพื้นที่ใหญ่ (เส้นขอบก่อน)")
+        self.chk_bucket_regions = QtWidgets.QCheckBox("填充大区域 (先画边界)")
         self.spin_bucket_regions_min = QtWidgets.QSpinBox()
         self.spin_bucket_regions_min.setRange(0, 100000)
         self.spin_bucket_regions_min.setSingleStep(25)
-        self.spin_bucket_regions_min.setSuffix(" ช่องต่ำสุด")
+        self.spin_bucket_regions_min.setSuffix(" 最小格数")
         row_bucket2.addWidget(self.chk_bucket_regions)
         row_bucket2.addStretch(1)
-        row_bucket2.addWidget(QtWidgets.QLabel("ค่าขั้นต่ำ:"))
+        row_bucket2.addWidget(QtWidgets.QLabel("最小值:"))
         row_bucket2.addWidget(self.spin_bucket_regions_min)
         paint_layout.addLayout(row_bucket2)
 
         rowp = QtWidgets.QHBoxLayout()
-        self.btn_paint = QtWidgets.QPushButton("วาดตอนนี้")
-        self.btn_resume = QtWidgets.QPushButton("ทำต่อ")
+        self.btn_paint = QtWidgets.QPushButton("开始绘画")
+        self.btn_resume = QtWidgets.QPushButton("继续")
         self.btn_resume.setEnabled(False)
-        self.btn_erase = QtWidgets.QPushButton("ลบ Canvas")
-        self.btn_stop = QtWidgets.QPushButton("หยุด")
+        self.btn_erase = QtWidgets.QPushButton("清除画布")
+        self.btn_stop = QtWidgets.QPushButton("停止")
         self.btn_stop.setEnabled(False)
         rowp.addWidget(self.btn_paint)
         rowp.addWidget(self.btn_resume)
@@ -593,7 +596,7 @@ class MainWindow(QtWidgets.QMainWindow):
         # Add link label at the bottom
         link_label = QtWidgets.QLabel()
         link_label.setTextFormat(QtCore.Qt.TextFormat.RichText)
-        link_label.setText('<a href="https://beer-studio.com" style="color: #C71585; text-decoration: underline; font-weight: bold;">Translate by : Beer-Studio</a>')
+        link_label.setText('<a href="https://beer-studio.com" style="color: #C71585; text-decoration: underline; font-weight: bold;">翻译者: Beer-Studio</a>')
         link_label.setOpenExternalLinks(False)  # We'll handle this manually
         link_label.linkActivated.connect(lambda: webbrowser.open("https://beer-studio.com"))
         link_label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
@@ -683,8 +686,8 @@ class MainWindow(QtWidgets.QMainWindow):
             ports = list(serial.tools.list_ports.comports())
             
             if not ports:
-                self.cbo_mouse_port.addItem("(ไม่พบพอร์ต)")
-                self.statusBar().showMessage("ไม่พบ COM port", 3000)
+                self.cbo_mouse_port.addItem("(未找到端口)")
+                self.statusBar().showMessage("未找到 COM 端口", 3000)
                 return
             
             # Add ports to dropdown
@@ -728,21 +731,21 @@ class MainWindow(QtWidgets.QMainWindow):
                     self.cbo_mouse_port.setCurrentIndex(index)
             
             if arduino_found:
-                self.statusBar().showMessage(f"พบ {len(ports)} พอร์ต (พบ Arduino ⭐)", 3000)
+                self.statusBar().showMessage(f"发现 {len(ports)} 个端口 (发现 Arduino ⭐)", 3000)
             else:
-                self.statusBar().showMessage(f"พบ {len(ports)} พอร์ต", 3000)
+                self.statusBar().showMessage(f"发现 {len(ports)} 个端口", 3000)
                 
         except ImportError:
             QtWidgets.QMessageBox.warning(
                 self,
-                "Error",
-                "ไม่สามารถโหลด pyserial\n\nติดตั้ง: pip install pyserial"
+                "错误",
+                "无法加载 pyserial\n\n安装: pip install pyserial"
             )
         except Exception as e:
             QtWidgets.QMessageBox.warning(
                 self,
-                "Error",
-                f"เกิดข้อผิดพลาดในการค้นหาพอร์ต:\n\n{e}"
+                "错误",
+                f"搜索端口时出错:\n\n{e}"
             )
     
     def _on_save_port(self) -> None:
@@ -751,15 +754,15 @@ class MainWindow(QtWidgets.QMainWindow):
         
         # Allow saving even without port (to save other settings)
         port = None
-        if port_text and port_text != "(ไม่พบพอร์ต)":
+        if port_text and port_text != "(未找到端口)":
             port = port_text.split(" - ")[0].split(" ")[0].strip()
         
         if not port:
             QtWidgets.QMessageBox.warning(
                 self,
-                "ไม่มีพอร์ต",
-                "กรุณาเลือกพอร์ตก่อนบันทึก\n\n"
-                "หมายเหตุ: การตั้งค่า checkbox ต่างๆ จะบันทึกอัตโนมัติทันที"
+                "无端口",
+                "请先选择端口再保存\n\n"
+                "注意: 复选框设置会自动立即保存"
             )
             return
         
@@ -776,22 +779,22 @@ class MainWindow(QtWidgets.QMainWindow):
             
             QtWidgets.QMessageBox.information(
                 self,
-                "💾 บันทึกพอร์ตสำเร็จ",
-                f"บันทึกพอร์ต {port} แล้ว\n\n"
-                f"📌 หมายเหตุ:\n"
-                f"• การตั้งค่า checkbox ต่างๆ บันทึกอัตโนมัติทันที\n"
-                f"• ปุ่มนี้ใช้สำหรับบันทึกพอร์ตเท่านั้น"
+                "💾 端口保存成功",
+                f"已保存端口 {port}\n\n"
+                f"📌 注意:\n"
+                f"• 复选框设置会自动立即保存\n"
+                f"• 此按钮仅用于保存端口"
             )
-            self.statusBar().showMessage(f"บันทึกพอร์ต {port} แล้ว", 5000)
+            self.statusBar().showMessage(f"已保存端口 {port}", 5000)
             
         except Exception as e:
             import traceback
             traceback.print_exc()
             QtWidgets.QMessageBox.warning(
                 self,
-                "⚠️ บันทึกบางส่วนล้มเหลว",
-                f"บันทึก config.json สำเร็จ\n"
-                f"แต่บันทึก mouse_config.json ล้มเหลว:\n\n{e}"
+                "⚠️ 部分保存失败",
+                f"config.json 保存成功\n"
+                f"但 mouse_config.json 保存失败:\n\n{e}"
             )
     
     def _on_mouse_port_changed(self) -> None:
@@ -799,7 +802,7 @@ class MainWindow(QtWidgets.QMainWindow):
         # Just update the config in memory, don't save to file
         # User must click Save button to persist
         port_text = self.cbo_mouse_port.currentText().strip()
-        if port_text and port_text != "(ไม่พบพอร์ต)":
+        if port_text and port_text != "(未找到端口)":
             # Extract just the COM port
             port = port_text.split(" - ")[0].split(" ")[0].strip()
             # Update in-memory config (for current session)
@@ -901,14 +904,14 @@ class MainWindow(QtWidgets.QMainWindow):
         if not markers:
             QtWidgets.QMessageBox.information(
                 self,
-                "ไม่มีสีหลัก",
-                "ยังไม่มีตำแหน่งปุ่มสีหลักที่บันทึกไว้\n\nใช้ 'ตั้งค่าสีใหม่…' ก่อน",
+                "没有主色",
+                "还没有保存的主色按钮位置\n\n请先使用'添加新颜色…'",
             )
             return
 
         self._markers_overlay = MarkersOverlay(
             markers=markers,
-            title="ตำแหน่งปุ่มสีหลัก",
+            title="主色按钮位置",
             duration_ms=15000,
         )
         self._markers_overlay.start()
@@ -953,9 +956,9 @@ class MainWindow(QtWidgets.QMainWindow):
         try:
             pm = (getattr(self._cfg, "paint_mode", "row") or "row").strip().lower()
             if pm == "color":
-                self.cbo_paint_mode.setCurrentText("วาดตามสี")
+                self.cbo_paint_mode.setCurrentText("按色绘画")
             else:
-                self.cbo_paint_mode.setCurrentText("วาดตามแถว")
+                self.cbo_paint_mode.setCurrentText("按行绘画")
         finally:
             self.cbo_paint_mode.blockSignals(False)
 
@@ -1188,7 +1191,7 @@ class MainWindow(QtWidgets.QMainWindow):
             part_txt = f" — {self.cbo_part.currentText()}"
 
         if self._canvas_rect is None:
-            self.lbl_canvas.setText(f"Canvas{part_txt}: ยังไม่ได้เลือก")
+            self.lbl_canvas.setText(f"画布{part_txt}: 未选择")
         else:
             x, y, w, h = self._canvas_rect
             self.lbl_canvas.setText(f"Canvas{part_txt}: x={x}, y={y}, w={w}, h={h}")
@@ -1199,14 +1202,14 @@ class MainWindow(QtWidgets.QMainWindow):
         bk = getattr(self._cfg, "bucket_tool_button_pos", None)
         er = getattr(self._cfg, "eraser_tool_button_pos", None)
         eu = getattr(self._cfg, "eraser_thickness_up_button_pos", None)
-        sp_txt = f"{sp}" if sp is not None else "(ยังไม่ได้ตั้งค่า)"
-        bp_txt = f"{bp}" if bp is not None else "(ยังไม่ได้ตั้งค่า)"
-        pp_txt = f"{pp}" if pp is not None else "(ยังไม่ได้ตั้งค่า)"
-        bk_txt = f"{bk}" if bk is not None else "(ยังไม่ได้ตั้งค่า)"
-        er_txt = f"{er}" if er is not None else "(ยังไม่ได้ตั้งค่า)"
-        eu_txt = f"{eu}" if eu is not None else "(ยังไม่ได้ตั้งค่า)"
+        sp_txt = f"{sp}" if sp is not None else "(未设置)"
+        bp_txt = f"{bp}" if bp is not None else "(未设置)"
+        pp_txt = f"{pp}" if pp is not None else "(未设置)"
+        bk_txt = f"{bk}" if bk is not None else "(未设置)"
+        er_txt = f"{er}" if er is not None else "(未设置)"
+        eu_txt = f"{eu}" if eu is not None else "(未设置)"
         self.lbl_global_buttons.setText(
-            f"ปุ่มพาเลต — แผงสี: {sp_txt} | ย้อนกลับ: {bp_txt} | เครื่องมือวาด: {pp_txt} | ถัง: {bk_txt} | ลบ: {er_txt} | ลบ+: {eu_txt}"
+            f"调色板 — 色板: {sp_txt} | 返回: {bp_txt} | 画笔: {pp_txt} | 油漆桶: {bk_txt} | 橡皮擦: {er_txt} | 橡皮擦+: {eu_txt}"
         )
 
     def _save_cfg(self):
@@ -1217,18 +1220,18 @@ class MainWindow(QtWidgets.QMainWindow):
         QtCore.QTimer.singleShot(0, fn)
 
     def _confirm_capture(self, label: str, res: ClickCaptureResult):
-        self.statusBar().showMessage(f"จับภาพ {label} ที่ {res.pos} rgb={res.rgb}", 5000)
+        self.statusBar().showMessage(f"已捕获 {label} 位置 {res.pos} rgb={res.rgb}", 5000)
         QtWidgets.QMessageBox.information(
             self,
-            "จับภาพแล้ว",
-            f"จับภาพ {label} แล้ว\n\nตำแหน่ง: {res.pos}\nRGB: {res.rgb}",
+            "已捕获",
+            f"已捕获 {label}\n\n位置: {res.pos}\nRGB: {res.rgb}",
         )
 
     def _capture_click_async(self, title: str, message: str, apply_capture):
         """Shows a prompt, then uses a fullscreen overlay to pick a point + sample RGB."""
         QtWidgets.QMessageBox.information(self, title, message)
 
-        ov = PointSelectOverlay(instruction="คลิกที่ตำแหน่งบนหน้าจอ (ESC/คลิกขวาเพื่อยกเลิก)")
+        ov = PointSelectOverlay(instruction="点击屏幕上的位置 (ESC/右键取消)")
         self._point_overlay = ov  # keep alive
 
         def on_sel(p: PointResult):
@@ -1243,29 +1246,29 @@ class MainWindow(QtWidgets.QMainWindow):
     def _selected_preset_wh(self) -> Tuple[int, int]:
         preset = self.cbo_preset.currentText()
         if preset == ONE_TO_ONE_PRESET_NAME:
-            precision = self.cbo_precision.currentText() or self._cfg.one_to_one_precision or "เล็ก"
-            return ONE_TO_ONE_PRECISIONS.get(precision, ONE_TO_ONE_PRECISIONS["เล็ก"])
+            precision = self.cbo_precision.currentText() or self._cfg.one_to_one_precision or "小"
+            return ONE_TO_ONE_PRECISIONS.get(precision, ONE_TO_ONE_PRECISIONS["小"])
         if preset == SIXTEEN_NINE_PRESET_NAME:
-            precision = self.cbo_precision.currentText() or getattr(self._cfg, "sixteen_nine_precision", "เล็ก") or "เล็ก"
-            return SIXTEEN_NINE_PRECISIONS.get(precision, SIXTEEN_NINE_PRECISIONS["เล็ก"])
+            precision = self.cbo_precision.currentText() or getattr(self._cfg, "sixteen_nine_precision", "小") or "小"
+            return SIXTEEN_NINE_PRECISIONS.get(precision, SIXTEEN_NINE_PRECISIONS["小"])
         if preset == NINE_SIXTEEN_PRESET_NAME:
-            precision = self.cbo_precision.currentText() or getattr(self._cfg, "nine_sixteen_precision", "เล็ก") or "เล็ก"
-            return NINE_SIXTEEN_PRECISIONS.get(precision, NINE_SIXTEEN_PRECISIONS["เล็ก"])
+            precision = self.cbo_precision.currentText() or getattr(self._cfg, "nine_sixteen_precision", "小") or "小"
+            return NINE_SIXTEEN_PRECISIONS.get(precision, NINE_SIXTEEN_PRECISIONS["小"])
         if preset == TSHIRT_PRESET_NAME:
-            part = self.cbo_part.currentText() or self._cfg.tshirt_part or "ด้านหน้า"
-            return TSHIRT_PARTS.get(part, TSHIRT_PARTS["ด้านหน้า"])
+            part = self.cbo_part.currentText() or self._cfg.tshirt_part or "正面"
+            return TSHIRT_PARTS.get(part, TSHIRT_PARTS["正面"])
         return (30, 30)
 
     def _current_selection_key(self) -> str:
         preset = self.cbo_preset.currentText()
         if preset == ONE_TO_ONE_PRESET_NAME:
-            precision = self.cbo_precision.currentText() or self._cfg.one_to_one_precision or "เล็ก"
+            precision = self.cbo_precision.currentText() or self._cfg.one_to_one_precision or "小"
             return selection_key(preset, precision)
         if preset == SIXTEEN_NINE_PRESET_NAME:
-            precision = self.cbo_precision.currentText() or getattr(self._cfg, "sixteen_nine_precision", "เล็ก") or "เล็ก"
+            precision = self.cbo_precision.currentText() or getattr(self._cfg, "sixteen_nine_precision", "小") or "小"
             return selection_key(preset, precision)
         if preset == NINE_SIXTEEN_PRESET_NAME:
-            precision = self.cbo_precision.currentText() or getattr(self._cfg, "nine_sixteen_precision", "เล็ก") or "เล็ก"
+            precision = self.cbo_precision.currentText() or getattr(self._cfg, "nine_sixteen_precision", "小") or "小"
             return selection_key(preset, precision)
         if preset == TSHIRT_PRESET_NAME:
             part = self.cbo_part.currentText() if preset == TSHIRT_PRESET_NAME else None
@@ -1302,15 +1305,15 @@ class MainWindow(QtWidgets.QMainWindow):
                     w, h = self._selected_preset_wh()
                     grid = load_and_resize_to_grid(str(p), w=w, h=h)
                     self._loaded = LoadedImage(path=str(p), grid=grid)
-                    self.lbl_image.setText(f"Loaded: {p} ({w}x{h})")
+                    self.lbl_image.setText(f"已加载: {p} ({w}x{h})")
                 except Exception:
                     # If the image can't be loaded anymore, just ignore it.
                     self._loaded = None
-                    self.lbl_image.setText("ยังไม่ได้โหลดภาพ")
+                    self.lbl_image.setText("未加载图片")
             else:
-                self.lbl_image.setText("ยังไม่ได้โหลดภาพ")
+                self.lbl_image.setText("未加载图片")
         else:
-            self.lbl_image.setText("ยังไม่ได้โหลดภาพ")
+            self.lbl_image.setText("未加载图片")
 
         self._refresh_config_view()
 
@@ -1318,7 +1321,7 @@ class MainWindow(QtWidgets.QMainWindow):
         w, h = self._selected_preset_wh()
         path, _ = QtWidgets.QFileDialog.getOpenFileName(
             self,
-            "เลือกรูปภาพ",
+            "选择图片",
             str(Path.home()),
             "Images (*.png *.jpg *.jpeg *.bmp *.webp);;All Files (*.*)",
         )
@@ -1327,11 +1330,11 @@ class MainWindow(QtWidgets.QMainWindow):
         try:
             grid = load_and_resize_to_grid(path, w=w, h=h)
         except Exception as e:
-            QtWidgets.QMessageBox.critical(self, "นำเข้าล้มเหลว", str(e))
+            QtWidgets.QMessageBox.critical(self, "导入失败", str(e))
             return
 
         self._loaded = LoadedImage(path=path, grid=grid)
-        self.lbl_image.setText(f"โหลดแล้ว: {path} ({w}x{h})")
+        self.lbl_image.setText(f"已加载: {path} ({w}x{h})")
 
         sel_key = self._current_selection_key()
         self._cfg.last_image_path_by_key[sel_key] = path
@@ -1345,14 +1348,14 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def _on_select_canvas(self):
         if self._loaded is None:
-            QtWidgets.QMessageBox.information(self, "เลือกรูปภาพ", "นำเข้ารูปภาพก่อน")
+            QtWidgets.QMessageBox.information(self, "选择图片", "请先导入图片")
             return
 
         self._start_canvas_overlay()
 
     def _on_select_canvas_fixed_size(self):
         if self._loaded is None:
-            QtWidgets.QMessageBox.information(self, "เลือกรูปภาพ", "นำเข้ารูปภาพก่อน")
+            QtWidgets.QMessageBox.information(self, "选择图片", "请先导入图片")
             return
 
         if self._canvas_rect is not None:
@@ -1362,8 +1365,8 @@ class MainWindow(QtWidgets.QMainWindow):
 
         value, accepted = QtWidgets.QInputDialog.getText(
             self,
-            "กำหนดขนาด Canvas",
-            "ใส่ความกว้างและความสูง (รูปแบบ กว้างxสูง เช่น 661x659):",
+            "自定义画布大小",
+            "输入宽度和高度 (格式: 宽x高 例如 661x659):",
             text=default_size,
         )
         if not accepted:
@@ -1373,8 +1376,8 @@ class MainWindow(QtWidgets.QMainWindow):
         if size is None:
             QtWidgets.QMessageBox.warning(
                 self,
-                "ขนาดไม่ถูกต้อง",
-                "กรุณาใส่ขนาดเป็น กว้างxสูง เช่น 661x659\nค่าต้องอยู่ระหว่าง 6 ถึง 10000 พิกเซล",
+                "尺寸无效",
+                "请输入 宽x高 格式，例如 661x659\n数值必须在 6 到 10000 像素之间",
             )
             return
 
@@ -1385,14 +1388,14 @@ class MainWindow(QtWidgets.QMainWindow):
         except Exception as exc:
             QtWidgets.QMessageBox.critical(
                 self,
-                "ปรับขนาดภาพไม่สำเร็จ",
+                "图片缩放失败",
                 str(exc),
             )
             return
 
         self._loaded = LoadedImage(path=self._loaded.path, grid=grid)
         self.lbl_image.setText(
-            f"โหลดแล้ว: {self._loaded.path} ({size[0]}x{size[1]})"
+            f"已加载: {self._loaded.path} ({size[0]}x{size[1]})"
         )
         initial_native_rect = None
         if self._canvas_rect is not None:
@@ -1456,14 +1459,14 @@ class MainWindow(QtWidgets.QMainWindow):
         self._save_cfg()
         self._refresh_config_view()
 
-        QtWidgets.QMessageBox.information(self, "เลือก Canvas แล้ว",
-                f"บันทึกพื้นที่ Canvas แล้ว\n\nตำแหน่ง: ({r.x}, {r.y})\nขนาด: {r.w}x{r.h}",
+        QtWidgets.QMessageBox.information(self, "画布已选择",
+                f"已保存画布区域\n\n位置: ({r.x}, {r.y})\n大小: {r.w}x{r.h}",
             )
 
     def _capture_global_button(self, which: str):
         self._capture_click_async(
-            "จับภาพ",
-            "หลังจากปิดกล่องโต้ตอบนี้ คลิกที่ตำแหน่งปุ่มในเกม (คลิกจะไม่กดปุ่ม)",
+            "捕获",
+            "关闭此对话框后，点击游戏中按钮的位置 (点击不会触发按钮)",
             lambda res: self._apply_global_button_capture(which, res),
         )
 
@@ -1496,11 +1499,11 @@ class MainWindow(QtWidgets.QMainWindow):
             self._cfg.one_to_one_precision = self.cbo_precision.currentText() or self._cfg.one_to_one_precision
         if self.cbo_preset.currentText() == SIXTEEN_NINE_PRESET_NAME:
             self._cfg.sixteen_nine_precision = self.cbo_precision.currentText() or getattr(
-                self._cfg, "sixteen_nine_precision", "เล็ก"
+                self._cfg, "sixteen_nine_precision", "小"
             )
         if self.cbo_preset.currentText() == NINE_SIXTEEN_PRESET_NAME:
             self._cfg.nine_sixteen_precision = self.cbo_precision.currentText() or getattr(
-                self._cfg, "nine_sixteen_precision", "เล็ก"
+                self._cfg, "nine_sixteen_precision", "小"
             )
         if self.cbo_preset.currentText() == TSHIRT_PRESET_NAME:
             self._cfg.tshirt_part = self.cbo_part.currentText() or self._cfg.tshirt_part
@@ -1513,11 +1516,11 @@ class MainWindow(QtWidgets.QMainWindow):
             self._cfg.one_to_one_precision = self.cbo_precision.currentText() or self._cfg.one_to_one_precision
         elif preset == SIXTEEN_NINE_PRESET_NAME:
             self._cfg.sixteen_nine_precision = self.cbo_precision.currentText() or getattr(
-                self._cfg, "sixteen_nine_precision", "เล็ก"
+                self._cfg, "sixteen_nine_precision", "小"
             )
         elif preset == NINE_SIXTEEN_PRESET_NAME:
             self._cfg.nine_sixteen_precision = self.cbo_precision.currentText() or getattr(
-                self._cfg, "nine_sixteen_precision", "เล็ก"
+                self._cfg, "nine_sixteen_precision", "小"
             )
         else:
             return
@@ -1532,7 +1535,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self._restore_selection_state()
 
     def _on_setup_new_color(self):
-        name, ok = QtWidgets.QInputDialog.getText(self, "สีใหม่", "ชื่อสี:")
+        name, ok = QtWidgets.QInputDialog.getText(self, "新颜色", "颜色名称:")
         if not ok or not name.strip():
             return
         name = name.strip()
@@ -1543,17 +1546,17 @@ class MainWindow(QtWidgets.QMainWindow):
     def _wizard_ensure_globals_then_continue(self, color_name: str):
         if self._cfg.shades_panel_button_pos is None:
             self._capture_click_async(
-                "ตั้งค่าสีใหม่",
-                "ก่อนเพิ่มสี เราต้องการตำแหน่งปุ่มแผงสี\n\n"
-                "หลังจากปิดกล่องโต้ตอบนี้ คลิกที่ปุ่มที่เปิดแผงสี",
+                "添加新颜色",
+                "添加颜色前，需要色板按钮的位置\n\n"
+                "关闭此对话框后，点击打开色板的按钮",
                 lambda res: self._wizard_set_global_then_continue(color_name, "shades", res),
             )
             return
         if self._cfg.back_button_pos is None:
             self._capture_click_async(
-                "ตั้งค่าสีใหม่",
-                "ก่อนเพิ่มสี เราต้องการตำแหน่งปุ่มย้อนกลับ\n\n"
-                "หลังจากปิดกล่องโต้ตอบนี้ คลิกที่ปุ่มย้อนกลับ (กลับไปหน้าสีหลัก)",
+                "添加新颜色",
+                "添加颜色前，需要返回按钮的位置\n\n"
+                "关闭此对话框后，点击返回按钮 (回到主色页面)",
                 lambda res: self._wizard_set_global_then_continue(color_name, "back", res),
             )
             return
@@ -1574,8 +1577,8 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def _wizard_capture_main_color(self, name: str):
         self._capture_click_async(
-            "ตั้งค่าสีใหม่",
-            "ขั้นตอนที่ 1: คลิกปุ่มสีหลักในพาเลตหลัก",
+            "添加新颜色",
+            "第1步: 点击主调色板中的主色按钮",
             lambda res: self._wizard_after_main_capture(name, res),
         )
 
@@ -1588,10 +1591,10 @@ class MainWindow(QtWidgets.QMainWindow):
 
         QtWidgets.QMessageBox.information(
             self,
-            "ตั้งค่าสีใหม่",
-            "ขั้นตอนที่ 2: เปิดแผงเฉดสีในเกม\n"
-            "จากนั้นคลิกปุ่มเฉดสีแต่ละปุ่มทีละปุ่ม (คลิกซ้าย)\n"
-            "เมื่อเสร็จแล้ว ให้คลิก 'เสร็จสิ้น'",
+            "添加新颜色",
+            "第2步: 在游戏中打开色板\n"
+            "然后逐个点击每个色板按钮 (左键点击)\n"
+            "完成后点击'完成'",
         )
 
         # Collect shade picks until user clicks Finish.
@@ -1600,14 +1603,14 @@ class MainWindow(QtWidgets.QMainWindow):
         self._shade_capture_active = True
 
         dlg = QtWidgets.QDialog(self)
-        dlg.setWindowTitle(f"จับภาพสี — {name}")
+        dlg.setWindowTitle(f"捕获颜色 — {name}")
         dlg.setModal(False)
         dlg.setWindowFlags(dlg.windowFlags() | QtCore.Qt.WindowType.WindowStaysOnTopHint)
 
         v = QtWidgets.QVBoxLayout(dlg)
         lbl = QtWidgets.QLabel(
-            "คลิก 'จับภาพเฉดสีถัดไป' จากนั้นคลิกที่ตำแหน่งปุ่มเฉดสีในเกม\n"
-            "ทำซ้ำจนกว่าจะเสร็จ จากนั้นคลิก 'เสร็จสิ้น'" 
+            "点击'捕获下一个色板'，然后点击游戏中色板按钮的位置\n"
+            "重复直到完成，然后点击'完成'" 
         )
         lbl.setWordWrap(True)
         v.addWidget(lbl)
@@ -1616,8 +1619,8 @@ class MainWindow(QtWidgets.QMainWindow):
         v.addWidget(lst)
 
         row = QtWidgets.QHBoxLayout()
-        btn_capture = QtWidgets.QPushButton("จับภาพเฉดสีถัดไป")
-        btn_finish = QtWidgets.QPushButton("เสร็จสิ้น")
+        btn_capture = QtWidgets.QPushButton("捕获下一个色板")
+        btn_finish = QtWidgets.QPushButton("完成")
         row.addWidget(btn_capture)
         row.addWidget(btn_finish)
         v.addLayout(row)
@@ -1629,13 +1632,13 @@ class MainWindow(QtWidgets.QMainWindow):
             sh = ShadeButton(name=shade_name, pos=res2.pos, rgb=res2.rgb)
             shades.append(sh)
             lst.addItem(f"{shade_name} @ {res2.pos} rgb={res2.rgb}")
-            self.statusBar().showMessage(f"จับภาพ {shade_name} ที่ {res2.pos} rgb={res2.rgb}", 4000)
+            self.statusBar().showMessage(f"已捕获 {shade_name} 位置 {res2.pos} rgb={res2.rgb}", 4000)
 
         def capture_one():
             if not getattr(self, "_shade_capture_active", False):
                 return
 
-            ov = PointSelectOverlay(instruction="Click the SHADE button location (ESC/right-click to cancel)")
+            ov = PointSelectOverlay(instruction="点击色板按钮位置 (ESC/右键取消)")
             self._point_overlay = ov
 
             def on_sel(p: PointResult):
@@ -1644,7 +1647,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 self._run_on_ui_thread(lambda: add_shade_capture(r))
 
             def on_cancel():
-                self.statusBar().showMessage("ยกเลิกการจับภาพสี", 3000)
+                self.statusBar().showMessage("已取消颜色捕获", 3000)
 
             ov.pointSelected.connect(on_sel)
             ov.cancelled.connect(on_cancel)
@@ -1663,8 +1666,8 @@ class MainWindow(QtWidgets.QMainWindow):
 
             QtWidgets.QMessageBox.information(
                 self,
-                "บันทึกสีแล้ว",
-                f"บันทึก {len(shades)} สีสำหรับ '{name}'.",
+                "颜色已保存",
+                f"已保存 {len(shades)} 个颜色到 '{name}'。",
             )
 
         def on_close(_event):
@@ -1690,8 +1693,8 @@ class MainWindow(QtWidgets.QMainWindow):
         if (
             QtWidgets.QMessageBox.question(
                 self,
-                "ลบ",
-                f"ลบสี '{name}' หรือไม่?",
+                "删除",
+                f"是否删除颜色 '{name}'?",
             )
             != QtWidgets.QMessageBox.StandardButton.Yes
         ):
@@ -1704,11 +1707,11 @@ class MainWindow(QtWidgets.QMainWindow):
         if (
             QtWidgets.QMessageBox.question(
                 self,
-                "สลับช่อง R/B?",
-                "หากสีพาเลตที่จับภาพมาดูผิด (เช่น เหลืองทำงานเหมือนน้ำเงิน)\n"
-                "นี่อาจเป็นเพราะปัญหาการสลับช่องสี R/B\n"
-                "นี่จะสลับช่องสีแดงและน้ำเงินสำหรับสีหลัก/สีรองทั้งหมดที่บันทึกไว้\n\n"
-                "ดำเนินการต่อ?",
+                "交换 R/B 通道?",
+                "如果捕获的调色板颜色看起来不对 (例如黄色显示为蓝色)\n"
+                "这可能是 R/B 通道交换问题\n"
+                "这将交换所有已保存主色/副色的红色和蓝色通道\n\n"
+                "是否继续?",
             )
             != QtWidgets.QMessageBox.StandardButton.Yes
         ):
@@ -1725,14 +1728,14 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self._save_cfg()
         self._refresh_config_view()
-        QtWidgets.QMessageBox.information(self, "เสร็จสิ้น", "สลับ R/B สำหรับสีที่บันทึกแล้ว")
+        QtWidgets.QMessageBox.information(self, "完成", "已交换所有保存颜色的 R/B 通道")
 
     def _on_paint(self):
         if self._loaded is None:
-            QtWidgets.QMessageBox.information(self, "ขาดหาย", "นำเข้ารูปภาพก่อน")
+            QtWidgets.QMessageBox.information(self, "缺少", "请先导入图片")
             return
         if self._canvas_rect is None:
-            QtWidgets.QMessageBox.information(self, "ขาดหาย", "เลือกพื้นที่ Canvas ก่อน")
+            QtWidgets.QMessageBox.information(self, "缺少", "请先选择画布区域")
             return
 
         if (
@@ -1742,9 +1745,9 @@ class MainWindow(QtWidgets.QMainWindow):
         ):
             QtWidgets.QMessageBox.information(
                 self,
-                "ขาดการตั้งค่า",
-                "ตั้งค่าสีและปุ่มทั่วไปของคุณก่อน\n\n"
-                "Required: at least one main color with shades, plus the shades-panel and back buttons.",
+                "缺少设置",
+                "请先设置颜色和通用按钮\n\n"
+                "需要: 至少一个带色板的主色，以及色板面板和返回按钮。",
             )
             return
 
@@ -1752,10 +1755,10 @@ class MainWindow(QtWidgets.QMainWindow):
         if (
             QtWidgets.QMessageBox.warning(
                 self,
-                "กำลังจะวาด",
-                "นี่จะควบคุมเมาส์และคลิกในเกม\n"
-                "ตรวจสอบให้แน่ใจว่าเกมถูกโฟกัสและพาเลต/ผืนผ้าใบมองเห็นได้\n\n"
-                "คำแนะนำ: หลังกด OK ให้สลับไปที่หน้าต่างเกมตอนนี้",
+                "即将开始绘画",
+                "这将控制鼠标并在游戏中自动点击\n"
+                "确保游戏已聚焦且调色板/画布可见\n\n"
+                "提示: 点击确定后请立即切换到游戏窗口",
                 QtWidgets.QMessageBox.StandardButton.Ok
                 | QtWidgets.QMessageBox.StandardButton.Cancel,
             )
@@ -1770,24 +1773,24 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def _on_erase(self) -> None:
         if self._canvas_rect is None:
-            QtWidgets.QMessageBox.information(self, "ขาดหาย", "เลือกพื้นที่ Canvas ก่อน")
+            QtWidgets.QMessageBox.information(self, "缺少", "请先选择画布区域")
             return
 
         if self._cfg.eraser_tool_button_pos is None or self._cfg.eraser_thickness_up_button_pos is None:
             QtWidgets.QMessageBox.information(
                 self,
-                "ขาดการตั้งค่า",
-                "จับภาพปุ่มเครื่องมือลบและปุ่มเพิ่มความหนาลบก่อน (แท็บการตั้งค่าสี)",
+                "缺少设置",
+                "请先捕获橡皮擦按钮和橡皮擦加粗按钮 (颜色设置标签页)",
             )
             return
 
         if (
             QtWidgets.QMessageBox.warning(
                 self,
-                "กำลังจะลบ",
-                "นี่จะควบคุมเมาส์และลบ Canvas ที่เลือกทั้งหมดในเกม\n"
-                "ตรวจสอบให้แน่ใจว่าเกมถูกโฟกัสและ Canvas มองเห็นได้\n\n"
-                "คำแนะนำ: หลังกด OK ให้สลับไปที่หน้าต่างเกมตอนนี้",
+                "即将开始清除",
+                "这将控制鼠标并清除游戏中所有选定的画布\n"
+                "确保游戏已聚焦且画布可见\n\n"
+                "提示: 点击确定后请立即切换到游戏窗口",
                 QtWidgets.QMessageBox.StandardButton.Ok
                 | QtWidgets.QMessageBox.StandardButton.Cancel,
             )
@@ -1809,7 +1812,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.btn_stop.setEnabled(False)
         self._stop_esc_listener()
         self._hide_status_overlay()
-        self.statusBar().showMessage("ลบเสร็จสิ้น", 4000)
+        self.statusBar().showMessage("清除完成", 4000)
 
     def _on_erase_stopped(self, msg: str) -> None:
         self.btn_paint.setEnabled(True)
@@ -1818,7 +1821,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.btn_stop.setEnabled(False)
         self._stop_esc_listener()
         self._hide_status_overlay()
-        self.statusBar().showMessage(msg or "หยุดการลบ", 4000)
+        self.statusBar().showMessage(msg or "已停止清除", 4000)
 
     def _on_erase_error(self, msg: str) -> None:
         self.btn_paint.setEnabled(True)
@@ -1827,7 +1830,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.btn_stop.setEnabled(False)
         self._stop_esc_listener()
         self._hide_status_overlay()
-        QtWidgets.QMessageBox.warning(self, "การลบล้มเหลว", f"การลบพบข้อผิดพลาด\n\nข้อผิดพลาด: {msg}")
+        QtWidgets.QMessageBox.warning(self, "清除失败", f"清除过程出错\n\n错误: {msg}")
 
     def _start_erase_worker(self) -> None:
         if self._canvas_rect is None:
@@ -1851,7 +1854,7 @@ class MainWindow(QtWidgets.QMainWindow):
                     ov.set_anchor_rect(self._game_window_rect)
                 if not ov.isVisible():
                     ov.start()
-                ov.set_status("Starting erase…")
+                ov.set_status("开始清除…")
             except Exception:
                 pass
 
@@ -1903,7 +1906,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 )
 
                 if self._stop_flag:
-                    signals.stopped.emit("Erase stopped")
+                    signals.stopped.emit("清除已停止")
                     return
 
                 signals.finished.emit()
@@ -1913,16 +1916,16 @@ class MainWindow(QtWidgets.QMainWindow):
         threading.Thread(target=work, daemon=True).start()
 
     def _paint_countdown(self, seconds: int = 3) -> bool:
-        """แสดงการนับถอยหลังก่อนเริ่มการทำงานอัตโนมัติ"""
+        """显示开始前的倒计时"""
         dlg = QtWidgets.QDialog(self)
-        dlg.setWindowTitle("Starting")
+        dlg.setWindowTitle("准备开始")
         dlg.setModal(True)
 
         v = QtWidgets.QVBoxLayout(dlg)
         lbl = QtWidgets.QLabel()
         lbl.setWordWrap(True)
         v.addWidget(lbl)
-        btn_cancel = QtWidgets.QPushButton("Cancel")
+        btn_cancel = QtWidgets.QPushButton("取消")
         v.addWidget(btn_cancel)
 
         remaining = {"n": max(0, int(seconds))}
@@ -1930,12 +1933,12 @@ class MainWindow(QtWidgets.QMainWindow):
         def update_text():
             n = remaining["n"]
             if n <= 0:
-                lbl.setText("Starting now…")
+                lbl.setText("即将开始…")
             else:
                 lbl.setText(
-                    "สลับไปที่หน้าต่างเกมตอนนี้.\n\n"
-                    f"Starting in {n}…\n\n"
-                    "คำแนะนำ: เลื่อนเมาส์ไปที่มุมซ้ายบน"
+                    "请切换到游戏窗口。\n\n"
+                    f"{n} 秒后开始…\n\n"
+                    "提示: 将鼠标移到左上角"
                 )
 
         timer = QtCore.QTimer(dlg)
@@ -2030,7 +2033,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self._stop_esc_listener()
         self._hide_status_overlay()
         self._paint_paused = True
-        self.statusBar().showMessage(msg or "Paused", 4000)
+        self.statusBar().showMessage(msg or "已暂停", 4000)
 
     def _on_paint_stopped(self, msg: str) -> None:
         self.btn_paint.setEnabled(True)
@@ -2040,7 +2043,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self._stop_esc_listener()
         self._hide_status_overlay()
         self._reset_paint_session()
-        self.statusBar().showMessage(msg or "Stopped", 4000)
+        self.statusBar().showMessage(msg or "已停止", 4000)
 
     def _on_paint_error(self, msg: str):
         self.btn_paint.setEnabled(True)
@@ -2054,9 +2057,9 @@ class MainWindow(QtWidgets.QMainWindow):
         self.btn_resume.setEnabled(True)
         QtWidgets.QMessageBox.warning(
             self,
-            "การทาสีหยุดชั่วคราว",
-            "การวาดภาพเกิดข้อผิดพลาดและหยุดชั่วคราวแล้ว\n\n"
-            "คุณสามารถปรับแต่งการตั้งค่าเวลา/การตรวจสอบ และกดปุ่ม วาดต่อ เพื่อดำเนินการต่อจากขั้นตอนที่เสร็จสมบูรณ์ล่าสุดได้\n\n"
+            "绘画已暂停",
+            "绘画过程中发生错误并已暂停\n\n"
+            "您可以调整时序/验证设置，然后点击'继续'从最近完成的步骤继续\n\n"
             f"Error: {msg}",
         )
 
@@ -2075,8 +2078,8 @@ class MainWindow(QtWidgets.QMainWindow):
             if self._paint_session_sig is None or cur_sig != self._paint_session_sig:
                 QtWidgets.QMessageBox.information(
                     self,
-                    "ไม่สามารถทำต่อได้",
-                    "รูปภาพ/Canvas/การตั้งค่าเปลี่ยนแปลงตั้งแต่การรันครั้งล่าสุด\n\nกรุณาเริ่มการวาดใหม่แทน",
+                    "无法继续",
+                    "图片/画布/设置自上次运行后已更改\n\n请重新开始绘画",
                 )
                 self._reset_paint_session()
                 return
@@ -2105,7 +2108,7 @@ class MainWindow(QtWidgets.QMainWindow):
                         ov.mark_painted(int(xx), int(yy))
                 if not ov.isVisible():
                     ov.start()
-                ov.set_status("Starting…")
+                ov.set_status("开始…")
             except Exception:
                 pass
 
@@ -2127,7 +2130,7 @@ class MainWindow(QtWidgets.QMainWindow):
                     self._stop_reason = "hardware_disconnect"
                     self._stop_flag = True
                     try:
-                        signals.status.emit(f"Hardware mouse disconnected: {reason}")
+                        signals.status.emit(f"硬件鼠标已断开: {reason}")
                     except Exception:
                         pass
 
@@ -2210,19 +2213,19 @@ class MainWindow(QtWidgets.QMainWindow):
 
                 if self._stop_flag:
                     if self._stop_reason == "pause":
-                        signals.paused.emit("Paused (ESC)")
+                        signals.paused.emit("已暂停 (ESC)")
                         return
                     if self._stop_reason == "stop":
-                        signals.stopped.emit("Stopped")
+                        signals.stopped.emit("已停止")
                         return
                     if self._stop_reason == "hardware_disconnect":
-                        signals.stopped.emit("Hardware mouse disconnected; painting stopped")
+                        signals.stopped.emit("硬件鼠标已断开; 绘画已停止")
                         return
 
                 signals.finished.emit()
             except Exception as e:
                 if self._stop_reason == "hardware_disconnect":
-                    signals.stopped.emit("Hardware mouse disconnected; painting stopped")
+                    signals.stopped.emit("硬件鼠标已断开; 绘画已停止")
                 else:
                     signals.error.emit(str(e))
 
@@ -2274,7 +2277,7 @@ def _test_hardware_mouse_connection():
         
         if not use_hardware:
             print("[INFO] Hardware Mouse: Disabled")
-            result['message'] = "Hardware Mouse ปิดการใช้งาน"
+            result['message'] = "硬件鼠标已禁用"
             return result
         
         print("[INFO] Hardware Mouse: Enabled - Testing connection...")
@@ -2285,7 +2288,7 @@ def _test_hardware_mouse_connection():
         except ImportError as e:
             msg = f"Hardware Mouse module import failed: {e}"
             print(f"[WARNING] {msg}")
-            result['message'] = f"โมดูล Hardware Mouse โหลดไม่ได้\n\n{e}"
+            result['message'] = f"硬件鼠标模块加载失败\n\n{e}"
             return result
         
         # Try to find Arduino port
@@ -2305,12 +2308,12 @@ def _test_hardware_mouse_connection():
             print("  3. Check Device Manager for COM port")
             print("[INFO] You can manually set port in mouse_config.json")
             result['message'] = (
-                "❌ ไม่พบ Arduino/ESP32\n\n"
-                "กรุณาตรวจสอบ:\n"
-                "  1. เสียบ Arduino เข้า USB แล้ว\n"
-                "  2. ติดตั้ง Driver แล้ว\n"
-                "  3. เช็ค Device Manager (Windows)\n\n"
-                "หรือตั้งค่าพอร์ตใน mouse_config.json"
+                "❌ 未找到 Arduino/ESP32\n\n"
+                "请检查:\n"
+                "  1. Arduino 已插入 USB\n"
+                "  2. 已安装驱动程序\n"
+                "  3. 检查设备管理器 (Windows)\n\n"
+                "或在 mouse_config.json 中设置端口"
             )
             return result
         
@@ -2347,11 +2350,11 @@ def _test_hardware_mouse_connection():
                 print("[INFO] Connection test complete - ready to use!")
                 
                 result['message'] = (
-                    f"✅ เชื่อมต่อ Hardware Mouse สำเร็จ!\n\n"
-                    f"พอร์ต: {result['port']}\n"
-                    f"เวอร์ชัน: {result['version']}\n"
-                    f"สถานะ: {stats_str}\n\n"
-                    f"🎨 พร้อมวาดด้วยความปลอดภัยสูงสุด!"
+                    f"✅ 硬件鼠标连接成功!\n\n"
+                    f"端口: {result['port']}\n"
+                    f"版本: {result['version']}\n"
+                    f"状态: {stats_str}\n\n"
+                    f"🎨 已准备就绪，可以安全绘画!"
                 )
                 
             else:
@@ -2359,8 +2362,8 @@ def _test_hardware_mouse_connection():
                 print(f"[WARNING] {msg}")
                 print("[INFO] Will fallback to PyAutoGUI")
                 result['message'] = (
-                    f"⚠️ เชื่อมต่อ {port} ไม่สำเร็จ\n\n"
-                    f"จะใช้ PyAutoGUI แทน"
+                    f"⚠️ 连接 {port} 失败\n\n"
+                    f"将使用 PyAutoGUI 替代"
                 )
                 
         except Exception as e:
@@ -2368,16 +2371,16 @@ def _test_hardware_mouse_connection():
             print(f"[WARNING] {msg}")
             print("[INFO] Will fallback to PyAutoGUI")
             result['message'] = (
-                f"⚠️ เชื่อมต่อผิดพลาด\n\n"
+                f"⚠️ 连接错误\n\n"
                 f"{e}\n\n"
-                f"จะใช้ PyAutoGUI แทน"
+                f"将使用 PyAutoGUI 替代"
             )
         
     except Exception as e:
         # Silent fail - don't crash the app
         print(f"[WARNING] Hardware Mouse test failed: {e}")
         print("[INFO] Continuing with PyAutoGUI...")
-        result['message'] = f"⚠️ ทดสอบ Hardware Mouse ล้มเหลว\n\n{e}\n\nใช้ PyAutoGUI แทน"
+        result['message'] = f"⚠️ 硬件鼠标测试失败\n\n{e}\n\n使用 PyAutoGUI 替代"
     
     return result
 

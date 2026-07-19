@@ -4,42 +4,42 @@
 
 # 🎨 Heartopia.Help-painter
 
-## 🚀 **NEW! ESP32 Hardware Mouse Integration - READY!**
+## 🚀 **新功能！ESP32 硬件鼠标集成 - 已就绪！**
 
-**สถานะ**: ✅ พร้อมใช้งาน 100% (All tests passed)  
-**ประเภท**: ✅ อุปกรณ์ USB HID จริง (Real Hardware Device)  
-**✨ NEW!** Auto-Connect: เชื่อมต่อ Arduino/ESP32 อัตโนมัติเมื่อเปิดโปรแกรม
+**状态**: ✅ 100% 可用（所有测试通过）  
+**类型**: ✅ 真实 USB HID 设备  
+**✨ 新功能！** 自动连接: 程序启动时自动连接 Arduino/ESP32
 
-### ⚡ Quick Start - ESP32 (15 นาที)
+### ⚡ 快速入门 - ESP32（15 分钟）
 
-1. **📖 อ่านคู่มือ**: [`esp32/README_SETUP.txt`](esp32/README_SETUP.txt) **(แนะนำ!)**
-2. **🛒 ซื้ออุปกรณ์**: Arduino Leonardo หรือ ESP32-S3 (150-600 บาท)
-3. **📤 อัพโหลด**: `cd esp32 && upload.bat`
-4. **✅ ทดสอบ**: `python -m heartopia_painter.hardware_mouse`
-5. **🎨 เริ่มวาด!**
+1. **📖 阅读手册**: [`esp32/README_SETUP.txt`](esp32/README_SETUP.txt) **（推荐！）**
+2. **🛒 购买设备**: Arduino Leonardo 或 ESP32-S3（150-600 元）
+3. **📤 上传**: `cd esp32 && upload.bat`
+4. **✅ 测试**: `python -m heartopia_painter.hardware_mouse`
+5. **🎨 开始绘画！**
 
-### 📚 เอกสาร ESP32
+### 📚 ESP32 文档
 
-| ไฟล์ | คำอธิบาย | ภาษา |
-|------|---------|------|
-| **[esp32/README_SETUP.txt](esp32/README_SETUP.txt)** | 🔥 คู่มือติดตั้งและใช้งาน | 🇹🇭/🇬🇧 |
-| **[docs/technical/ESP32_INTEGRATION_GUIDE.md](docs/technical/ESP32_INTEGRATION_GUIDE.md)** | 📖 คู่มือเทคนิค | 🇬🇧 |
-| **[AUTO_CONNECT_FEATURE.md](AUTO_CONNECT_FEATURE.md)** | ✨ ฟีเจอร์เชื่อมต่ออัตโนมัติ | 🇹🇭 |
+| 文件 | 说明 | 语言 |
+|------|------|------|
+| **[esp32/README_SETUP.txt](esp32/README_SETUP.txt)** | 🔥 安装和使用手册 | 🇨🇳/🇬🇧 |
+| **[docs/technical/ESP32_INTEGRATION_GUIDE.md](docs/technical/ESP32_INTEGRATION_GUIDE.md)** | 📖 技术手册 | 🇬🇧 |
+| **[AUTO_CONNECT_FEATURE.md](AUTO_CONNECT_FEATURE.md)** | ✨ 自动连接功能 | 🇨🇳 |
 
-### 🎯 ทำไมต้องใช้ Hardware Mouse?
+### 🎯 为什么要使用硬件鼠标？
 
-- ✅ **อุปกรณ์จริง**: เป็นเมาส์ USB HID จริง ไม่ใช่ซอฟต์แวร์จำลอง
-- ✅ **ความแม่นยำสูง**: จังหวะแม่นยำถึง 1 ไมโครวินาที
-- ✅ **เคลื่อนที่เป็นธรรมชาติ**: เส้นโค้ง Bezier + ความสุ่ม
-- ✅ **ทำงานระดับ Hardware**: ใช้ Arduino Mouse library มาตรฐาน
+- ✅ **真实设备**: 是真实的 USB HID 鼠标，不是软件模拟
+- ✅ **高精度**: 时序精确到 1 微秒
+- ✅ **自然移动**: 贝塞尔曲线 + 随机性
+- ✅ **硬件级运行**: 使用标准 Arduino Mouse 库
 
 ---
 
-# 🎨 เกี่ยวกับโปรแกรม
+# 🎨 关于本程序
 
-เครื่องมือช่วยแปลงรูปภาพให้กลายเป็น **Pixel Art** สำหรับไกด์การวาดภาพในเกม **Heartopia** โดยเฉพาะ! ช่วยให้คุณเลือกสีจาก Palette ในเกมได้แม่นยำและวางแผนการวาดได้ง่ายขึ้น
-โปรแกรมแปลไทยให้แล้ว ได้ใช้งานได้แบบไม่งงกัน
-เปลี่ยนการวาดรูปที่แสนยากใน **Heartopia** ให้กลายเป็นเรื่องง่ายด้วยเครื่องมือตัวช่วยที่คุณเองก็ทำได้! มาดูวิธีติดตั้งแบบ step-by-step กัน สอนใช้ Heartopia Help Painter ให้วาดรูปในเกมได้เทพๆ!
+帮助将图片转换为 **Pixel Art** 的工具，专门为 **Heartopia** 游戏中的绘画指南设计！帮助您从游戏调色板中精确选择颜色并轻松规划绘画。
+
+把在 **Heartopia** 中困难的绘画变成简单的事，用这个辅助工具您也能做到！
 
 ---
 
@@ -49,152 +49,151 @@
 
 ---
 
-## Requirements
-- Python 3.10 ขึ้นไป
+## 系统要求
+- Python 3.10 及以上
 - Pillow (PIL)
-- CustomTkinter (สำหรับหน้าจอ UI)
-- Windows 10 (ทุก build ตั้งแต่ 1809 ขึ้นไป โดยเฉพาะ 21H2, 22H2) → ใช้ได้แน่นอน
-- Windows 11 (ทุก build เช่น 21H2, 22H2, 23H2, 24H2, สูงกว่า+) → ใช้ได้ดีที่สุด
+- CustomTkinter（用于 UI 界面）
+- Windows 10（1809 及以上所有版本，特别是 21H2, 22H2）→ 完全兼容
+- Windows 11（所有版本如 21H2, 22H2, 23H2, 24H2 及以上）→ 最佳兼容
 - macOS Intel
-- macOS Apple Silicon (M1 / M2 / M3)
+- macOS Apple Silicon（M1 / M2 / M3）
 
 ---
 
-## ดูวิดีโอสอนใช้งาน [YOUTUBE](https://youtu.be/nr_-wqowNoM?si=U9XXHyDxfqi201iv)
+## 观看使用教程视频 [YOUTUBE](https://youtu.be/nr_-wqowNoM?si=U9XXHyDxfqi201iv)
 [https://youtu.be/nr_-wqowNoM?si=U9XXHyDxfqi201iv](https://youtu.be/nr_-wqowNoM?si=U9XXHyDxfqi201iv)
 
 ---
 
-## 🛠️ การติดตั้งบน Windows Windows (Installation)
+## 🛠️ Windows 安装指南
 
-โปรแกรมที่ต้องใช้:
-* Python 3.10 หรือใหม่กว่า 👉 [https://www.python.org/downloads/](https://www.python.org/ftp/python/3.14.3/python-3.14.3-amd64.exe)
+需要的程序:
+* Python 3.10 或更新 👉 [https://www.python.org/downloads/](https://www.python.org/ftp/python/3.14.3/python-3.14.3-amd64.exe)
 * Git 👉 [https://git-scm.com/download/win](https://github.com/git-for-windows/git/releases/download/v2.53.0.windows.1/Git-2.53.0-64-bit.exe)
 
-### ติดตั้งโปรแกรม
-- ติดตั้ง **Python** ✅ Add Python to PATH -> กด **Install Now**
-- ติดตั้ง **Git** ติดตั้งโดยกด Next ตามค่า Default ได้เลย
+### 安装程序
+- 安装 **Python** ✅ 勾选 Add Python to PATH → 点击 **Install Now**
+- 安装 **Git** 按默认设置一直点 Next 即可
 
-### เปิด PowerShell
-Start Menu → พิมพ์ PowerShell → Run as Administrator
+### 打开 PowerShell
+开始菜单 → 输入 PowerShell → 以管理员身份运行
 
-### ดาวน์โหลดโปรเจกต์จาก GitHub
+### 从 GitHub 下载项目
 ```bash
 git clone https://github.com/Nozeed/Heartopia.Help-painter.git
 cd Heartopia.Help-painter
 ```
 
-### อนุญาตให้รัน Script (สำคัญสำหรับ PowerShell)
+### 允许运行脚本（PowerShell 重要设置）
 ```powershell
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
-พิมพ์ `Y` แล้วกด Enter
+输入 `Y` 然后按回车
 
-### สร้าง Virtual Environment
-สร้าง environment สำหรับโปรเจกต์:
-```bash id="rtyxkk"
+### 创建虚拟环境
+为项目创建专用环境:
+```bash
 python -m venv venv
 ```
 
-เปิดใช้งาน:
+激活环境:
 ```bash
 .\venv\Scripts\Activate.ps1
 ```
-หากสำเร็จจะเห็น `(venv)` ด้านหน้าบรรทัดคำสั่ง
+成功后命令行前面会显示 `(venv)`
 
-### ติดตั้ง Library ที่จำเป็น
+### 安装必要的库
 ```bash
 pip install -r requirements.txt --upgrade
 ```
-รอจนติดตั้งเสร็จ
+等待安装完成
 
-### เปิดใช้งานโปรแกรม
+### 启动程序
 ```bash
 python main.py
 ```
 
 ---
 
-## 🍎 การติดตั้งบน macOS Installation Guide
-โปรแกรมที่ต้องใช้:
-* Python 3.10 หรือใหม่กว่า
+## 🍎 macOS 安装指南
+需要的程序:
+* Python 3.10 或更新
 * Git
-* Homebrew (แนะนำ)
+* Homebrew（推荐）
 
-### ติดตั้ง Homebrew (หากยังไม่มี)
-เปิด **Terminal** แล้วรัน:
+### 安装 Homebrew（如果还没有）
+打开 **Terminal** 然后运行:
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
-### ติดตั้ง Python
-ติดตั้ง Python ผ่าน Homebrew:
+### 安装 Python
+通过 Homebrew 安装 Python:
 ```bash
 brew install python
 ```
-### ติดตั้ง Git
+### 安装 Git
 ```bash
 brew install git
 ```
-### ดาวน์โหลดโปรเจกต์จาก GitHub
+### 从 GitHub 下载项目
 ```bash
 git clone https://github.com/Nozeed/Heartopia.Help-painter.git
 cd Heartopia.Help-painter
 ```
-### สร้าง Virtual Environment
+### 创建虚拟环境
 ```bash
 python3 -m venv venv
-#เปิดใช้งาน:
+# 激活环境:
 source venv/bin/activate
 ```
-### ติดตั้ง Library ที่จำเป็น
+### 安装必要的库
 ```bash
 pip install -r requirements.txt
 ```
-### เปิดใช้งานโปรแกรม
+### 启动程序
 ```bash
 python main.py
 ```
 
 ---
 
-## ⚠️ วิธีแก้ปัญหาที่พบบ่อย (Troubleshooting)
+## ⚠️ 常见问题解决
 
-### ❌ Activate ไม่ได้ (script ถูก block) สำหรับ Windows
-รันอีกครั้ง:
-```powershell id="v0czr1"
+### ❌ Activate 失败（脚本被阻止）- Windows
+重新运行:
+```powershell
 Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
-แล้วเปิด PowerShell ใหม่
+然后重新打开 PowerShell
 
-
-### ❌ pip install ไม่ผ่าน
-อัปเดต pip:
+### ❌ pip install 不通过
+更新 pip:
 ```powershell
 python -m pip install --upgrade pip
 ```
 
-### ❌ python ไม่ถูกพบ
-ตรวจสอบ PATH:
+### ❌ 找不到 python
+检查 PATH:
 ```powershell
 where python
 ```
-หากไม่พบ ให้ติดตั้ง Python ใหม่และติ๊ก **Add Python to PATH**
+如果找不到，重新安装 Python 并勾选 **Add Python to PATH**
 
-## ✅ ปิด Virtual Environment เมื่อไม่ได้ใช้งานแล้ว
+## ✅ 使用完毕后关闭虚拟环境
 ```powershell
 deactivate
 ```
 
-## 💡 หมายเหตุ
-* ควร activate `(venv)` ก่อนรันทุกครั้ง
-* แนะนำ PowerShell เวอร์ชันล่าสุด
-* สามารถนำไป build เป็น `.exe` ได้ในอนาคต
+## 💡 备注
+* 每次运行前应激活 `(venv)`
+* 推荐使用最新版 PowerShell
+* 将来可以构建为 `.exe`
 
 ---
 
-## ตัวอย่างรูปที่วาด (รูปใช้ [ChatGPT](https://chatgpt.com/) สร้าง)
+## 绘画示例（图片由 [ChatGPT](https://chatgpt.com/) 生成）
 
-รูปวาดขนาด 1:1 (ใหญ่) ใช้ค่าวาด **ตั้งค่า/ค่าที่เหมาะสมที่สุดตอนนี้**
+1:1 尺寸大图，使用 **ตั้งค่า/推荐设置** 绘画
 <div align="center">
 <img height="500" src="https://pic.4th.in/images/2026/03/04/ChatGPT-Image-Mar-4-2026-11_30_58-AM2e4e2275f6ccbcf0.jpg"  /><br />
 <img src="https://pic.4th.in/images/2026/03/04/nozeed-1.png"  />  <img height="400" src="https://pic.4th.in/images/2026/03/04/nozeed-2.png"  />
@@ -202,36 +201,36 @@ deactivate
 
 ---
 
-## 🎨 ขนาดรูปที่แนะนำ
+## 🎨 推荐图片尺寸
 <div align="center">
   <img src="https://pic.4th.in/images/2026/03/04/Untitled-1.png" />
 </div>
 
 ---
 
-## ข้อมูลอัพเดทแก้ไข
-วิธีอัพเดตโหลดไฟล์ใหม่ไปทับไฟล์เดิมได้เลย
-### Update 04/03/26
-- เพิ่ม 9:16 (ทดสอบแล้วใช้ได้) [ดูตัวอย่างที่นี้](https://pic.4th.in/images/2026/03/05/image.png)
-- สี UI ใหม่ ขาว-ชมพู-ม่วง โทนสว่างได้ดูง่ายๆ
-- แปลไทยเพิ่มเติม แก้ไขคำผิด
-- แก้ Overlay ขณะวาดให้ดูง่ายขึ้น
-- เพิ่มการ ตั้งค่า-จังหวะ เน้นความแม่นยำสูง (วาดนาน) ดูที่แฟ้ม ตั้งค่า
-- ตั้งค่าจังหวะ default ใหม่ให้เหมาะสม (ตอนเปิดโปรแกรมครั้งแรกก่อนตั้งค่าใหม่)
-### Update 28/02/26
-- แก้การซูมตอนกด scroll mouse ขึ้นตอนเลือก พื้นที่ Canvas.. ให้ซูมได้ สูงสุด x12
-- แก้ Overlay ให้มองง่าย ได้ลากรูปง่ายและตรงกับเกมมากขึ้น
+## 更新日志
+更新方法: 下载新文件覆盖原文件即可
+### 更新 2026/03/04
+- 新增 9:16 比例（已测试可用）[查看示例](https://pic.4th.in/images/2026/03/05/image.png)
+- 新 UI 配色 白-粉-紫 亮色调更清晰
+- 新增翻译，修正错别字
+- 优化绘画时的叠加显示
+- 新增高精度时序设置（绘画时间较长）见设置文件夹
+- 更新默认时序设置（首次启动程序时的初始值）
+### 更新 2026/02/28
+- 修复选择画布区域时鼠标滚轮缩放问题，最大缩放 x12
+- 优化叠加显示，更易操作且更贴合游戏
 
 ---
 
-ที่มา : [https://github.com/PckyDev/Heartopia-Image-Painter](https://github.com/PckyDev/Heartopia-Image-Painter)
-### โปรแกรมตัวนี้ผมนำมาแก้ไขและแปลให้ใช้งานได้ง่ายขึ้น
+来源 : [https://github.com/PckyDev/Heartopia-Image-Painter](https://github.com/PackyDev/Heartopia-Image-Painter)
+### 本程序在此基础上进行了修改和翻译，使其更易于使用
 
 ---
 
-## ใครโลกสวยให้ไปแจ้งผู้พัฒนาเกมครับไม่ต้องมาร้องงอแงดิ้นแถวนี้
-- ส่วนใครกลัวโดนแบนแนะนำอย่าใช้ครับ :)
-- สุดท้าย งดมาม่านะครับ แค่โปรแกรมช่วยวาด ไม่ใช่ Hack สะหน่อยงอแงไปได้
+## 免责声明
+- 担心被封号的建议不要使用 :)
+- 这只是绘画辅助工具，不是外挂
 
 ---
 
@@ -242,94 +241,94 @@ deactivate
 
 ---
 
-## 🌟 Enhanced Features (NEW!)
+## 🌟 增强功能（新功能！）
 
-### ระบบป้องกันการตรวจจับขั้นสูง
+### 高级反检测系统
 
-เราได้เพิ่ม **ระบบ Delay อัจฉริยะ** และ **Hardware Mouse Support** ที่ช่วยให้การวาดภาพดูเหมือนมนุษย์จริงๆ มากขึ้น!
+我们新增了**智能延迟系统**和**硬件鼠标支持**，让绘画操作更像真人！
 
-#### ✅ Delay System (Human-like Timing)
-- **Bell curve randomization** - การกระจายเวลาแบบธรรมชาติ (ไม่ใช่แบบสุ่มธรรมดา)
-- **Bezier curve movement** - เคลื่อนเมาส์แบบโค้งนุ่มนวล
-- **Position jitter** - เลื่อน ±2 pixels (เหมือนคนจริงที่ไม่แม่นสมบูรณ์)
-- **Micro-pauses** - หยุดคิดแบบสุ่ม 10% (เหมือนคนกำลังคิด)
-- **3 timing profiles** - Fast (วาดเร็ว), Default (ปกติ), Careful (ช้าแต่แม่นยำ)
+#### ✅ 延迟系统（类人时序）
+- **钟形曲线随机化** - 自然的时序分布（不是简单随机）
+- **贝塞尔曲线移动** - 平滑的鼠标曲线移动
+- **位置抖动** - 偏移 ±2 像素（像真人一样不完全精确）
+- **微暂停** - 10% 概率随机停顿思考（像人在思考）
+- **3 种时序配置** - Fast（快速绘画）, Default（默认）, Careful（慢但精确）
 
-#### ✅ Hardware Mouse Support (Arduino/ESP32 HID Device)
-- **Arduino Leonardo/ESP32** - ใช้เมาส์ USB HID จริง
-- **Hardware-level** - อุปกรณ์ USB มาตรฐาน
-- **Microsecond precision** - ความแม่นยำระดับ microsecond
-- **Auto-detection** - เสียบแล้วใช้ได้เลย (หา COM port อัตโนมัติ)
+#### ✅ 硬件鼠标支持（Arduino/ESP32 HID 设备）
+- **Arduino Leonardo/ESP32** - 使用真实 USB HID 鼠标
+- **硬件级别** - 标准 USB 设备
+- **微秒精度** - 微秒级精确度
+- **自动检测** - 即插即用（自动查找 COM 端口）
 
-### 🎯 เปรียบเทียบ
+### 🎯 对比
 
-| คุณสมบัติ | ปกติ | Enhanced |
-|---------|------|----------|
-| ความเสี่ยง | ปานกลาง | **ต่ำกว่า** |
-| การเคลื่อนที่ | เส้นตรง | **เส้นโค้ง (Bezier)** |
-| Timing | ตายตัว | **สุ่มแบบเหมือนคน (Bell Curve)** |
-| ความแม่นยำ | สมบูรณ์ | **เหมือนคน (±2px jitter)** |
-| Micro-pauses | ไม่มี | **มีการหยุดคิด 10%** |
-| Hardware Support | ❌ | ✅ **Arduino/ESP32** |
+| 功能 | 普通 | 增强 |
+|------|------|------|
+| 风险 | 中等 | **更低** |
+| 移动 | 直线 | **曲线（贝塞尔）** |
+| 时序 | 固定 | **类人随机（钟形曲线）** |
+| 精度 | 完美 | **类人（±2px 抖动）** |
+| 微暂停 | 无 | **10% 停顿思考** |
+| 硬件支持 | ❌ | ✅ **Arduino/ESP32** |
 
 ---
 
-## 🚀 วิธีใช้งาน Enhanced Features
+## 🚀 增强功能使用方法
 
-### วิธีที่ 1: ใช้ผ่าน GUI (แนะนำ!)
+### 方法 1: 通过 GUI 使用（推荐！）
 
-1. **เปิดโปรแกรม**:
+1. **启动程序**:
    ```bash
    python main.py
    ```
 
-2. **เปิดใช้งาน Enhanced Timing**:
-   - ✅ ติ๊กถูก **"เปิดใช้ Enhanced Timing"** (Use Enhanced Timing)
-   - เลือก **Delay Profile**:
-     - **Fast** - วาดเร็วที่สุด (0.15-0.25s ต่อ action)
-     - **Default** - สมดุล (0.25-0.35s) แนะนำ!
-     - **Careful** - ช้าแต่แม่นยำ (0.40-0.60s)
-   - ✅ ติ๊กถูก **"Position Jitter"** - เลื่อนตำแหน่ง ±2px (เหมือนคน)
-   - ✅ ติ๊กถูก **"Micro Pauses"** - หยุดคิด 10% (เหมือนคน)
+2. **启用增强时序**:
+   - ✅ 勾选 **"开启增强时序"**
+   - 选择 **延迟配置**:
+     - **Fast** - 最快绘画（0.15-0.25s 每次操作）
+     - **Default** - 平衡（0.25-0.35s）推荐！
+     - **Careful** - 慢但精确（0.40-0.60s）
+   - ✅ 勾选 **"位置抖动"** - 偏移 ±2px（像真人）
+   - ✅ 勾选 **"微暂停"** - 10% 停顿思考（像真人）
 
-3. **เปิดใช้งาน Hardware Mouse (Optional แต่แนะนำ!)**:
-   - ✅ ติ๊กถูก **"ใช้ Hardware Mouse ESP32/Arduino"** (Use Hardware Mouse)
-   - ใส่ **พอร์ต** (เช่น COM3, COM4) หรือปล่อยว่างให้หาอัตโนมัติ
-   - หากไม่มี Hardware Mouse ระบบจะใช้ Software Mouse แทน (ยังใช้งานได้ปกติ!)
+3. **启用硬件鼠标（可选但推荐！）**:
+   - ✅ 勾选 **"使用硬件鼠标 ESP32/Arduino"**
+   - 输入 **端口**（如 COM3, COM4）或留空自动检测
+   - 如果没有硬件鼠标，系统会使用软件鼠标替代（仍然正常工作！）
 
-4. **กดปุ่มวาด** - เสร็จแล้ว! ระบบจะใช้ Enhanced Features โดยอัตโนมัติ 🎨
+4. **点击绘画按钮** - 完成！系统会自动使用增强功能 🎨
 
 ---
 
-### วิธีที่ 2: Setup Hardware Mouse (Optional - สำหรับใครอยากใช้ Hardware)
+### 方法 2: 设置硬件鼠标（可选 - 想使用硬件的用户）
 
-#### ขั้นตอนที่ 1: เตรียมอุปกรณ์
+#### 步骤 1: 准备设备
 
-**ซื้อ Arduino Leonardo** (~500-1000 บาท)
-- หาซื้อใน Amazon, AliExpress, Shopee หรือร้านขายอุปกรณ์อิเล็กทรอนิกส์
-- รุ่นที่รองรับ: **Arduino Leonardo, Pro Micro, Arduino Micro**
-- ทำไมต้อง Leonardo? เพราะมี **USB HID support** แบบ native!
+**购买 Arduino Leonardo**（~500-1000 元）
+- 可在亚马逊、速卖通、淘宝、京东购买
+- 支持的型号: **Arduino Leonardo, Pro Micro, Arduino Micro**
+- 为什么用 Leonardo? 因为有**原生 USB HID 支持**！
 
-#### ขั้นตอนที่ 2: อัพโหลด Firmware
+#### 步骤 2: 上传固件
 
-1. **ติดตั้ง Arduino IDE**:
-   - ดาวน์โหลด: https://www.arduino.cc/en/software
-   - ติดตั้งตามปกติ
+1. **安装 Arduino IDE**:
+   - 下载: https://www.arduino.cc/en/software
+   - 正常安装
 
-2. **อัพโหลด Sketch**:
-   - เปิด Arduino IDE
-   - เปิดไฟล์: `esp32/Arduino_Mouse/Arduino_Mouse.ino`
-   - เลือก **Board**: Tools → Board → Arduino AVR Boards → **Arduino Leonardo**
-   - เลือก **Port**: Tools → Port → (เลือก COM port ของคุณ เช่น COM3)
-   - กดปุ่ม **Upload** (ลูกศรชี้ขวา)
-   - รอจน Upload สำเร็จ (100%)
+2. **上传程序**:
+   - 打开 Arduino IDE
+   - 打开文件: `esp32/Arduino_Mouse/Arduino_Mouse.ino`
+   - 选择 **开发板**: Tools → Board → Arduino AVR Boards → **Arduino Leonardo**
+   - 选择 **端口**: Tools → Port →（选择你的 COM 端口如 COM3）
+   - 点击 **Upload** 按钮（右箭头）
+   - 等待上传成功（100%）
 
-3. **ทดสอบการเชื่อมต่อ**:
+3. **测试连接**:
    ```bash
    python -m heartopia_painter.hardware_mouse
    ```
    
-   ผลลัพธ์ที่ต้องการ:
+   预期结果:
    ```
    ✓ Auto-detecting Arduino...
    ✓ Found Arduino at: COM3
@@ -339,402 +338,399 @@ deactivate
    ✓ All tests passed!
    ```
 
-4. **หากเจอปัญหา**:
-   - ลองเปลี่ยน USB port
-   - กดปุ่ม Reset บน Arduino แล้วอัพโหลดใหม่
-   - ตรวจสอบว่าติดตั้ง driver ครบถ้วน
-   - ดูคู่มือเพิ่มเติม: `esp32/README_SETUP.txt`
+4. **如果遇到问题**:
+   - 尝试更换 USB 端口
+   - 按 Arduino 上的 Reset 按钮后重新上传
+   - 确认驱动已正确安装
+   - 查看更多手册: `esp32/README_SETUP.txt`
 
-#### ขั้นตอนที่ 3: ใช้งานผ่าน GUI
+#### 步骤 3: 通过 GUI 使用
 
-- เปิดโปรแกรม → ติ๊ก "ใช้ Hardware Mouse" → วาดได้เลย!
-- โปรแกรมจะหา COM port อัตโนมัติ
-- หากไม่เจอ Arduino จะใช้ Software Mouse แทน (ไม่มีปัญหา)
+- 启动程序 → 勾选"使用硬件鼠标" → 开始绘画！
+- 程序会自动查找 COM 端口
+- 如果找不到 Arduino 会使用软件鼠标替代（没有问题）
 
 ---
 
-### วิธีที่ 3: ใช้งานผ่าน Code (สำหรับ Developer)
+### 方法 3: 通过代码使用（开发者）
 
 ```python
 from heartopia_painter.enhanced_paint import MouseController
 from heartopia_painter.delays import create_default_delay_system
 
-# สร้าง delay system (3 profiles: fast/default/careful)
+# 创建延迟系统（3种配置: fast/default/careful）
 delay_system = create_default_delay_system(profile="default")
 
-# สร้าง mouse controller
+# 创建鼠标控制器
 mouse = MouseController(
-    use_hardware=True,           # ใช้ Hardware Mouse (ถ้ามี)
-    hardware_port="COM3",        # ระบุ port หรือปล่อยว่างให้หาอัตโนมัติ
-    delay_system=delay_system,   # ใช้ delay system
-    enable_jitter=True,          # เปิด position jitter ±2px
-    enable_micro_pauses=True     # เปิด micro-pauses 10%
+    use_hardware=True,           # 使用硬件鼠标（如果有）
+    hardware_port="COM3",        # 指定端口或留空自动检测
+    delay_system=delay_system,   # 使用延迟系统
+    enable_jitter=True,          # 开启位置抖动 ±2px
+    enable_micro_pauses=True     # 开启微暂停 10%
 )
 
-# ใช้งานแบบธรรมชาติเหมือนมนุษย์!
-mouse.move_to(500, 300)  # เคลื่อนที่แบบ Bezier curve
-mouse.click()            # คลิกพร้อม delay แบบ Bell Curve
-mouse.enhanced_stroke(start=(100, 100), end=(200, 200))  # ลากเส้นแบบธรรมชาติ
+# 像人类一样自然操作！
+mouse.move_to(500, 300)  # 贝塞尔曲线移动
+mouse.click()            # 钟形曲线延迟点击
+mouse.enhanced_stroke(start=(100, 100), end=(200, 200))  # 自然拖拽
 
-# ปิดการเชื่อมต่อ
+# 关闭连接
 mouse.close()
 ```
 
 ---
 
-## 📚 คู่มือเพิ่มเติม
+## 📚 更多手册
 
-เราได้สร้างเอกสารครบถ้วนสำหรับ Enhanced Features ถึง **14 ฉบับ** และจัดระเบียบไว้ใน **`docs/`** folder:
+我们为增强功能创建了完整文档，共 **14 份**，整理在 **`docs/`** 文件夹中:
 
-### 📂 [เข้าสู่ Documentation Index](docs/README.md) 👈 **เริ่มที่นี่!**
+### 📂 [进入文档索引](docs/README.md) 👈 **从这里开始！**
 
-เอกสารทั้งหมดจัดเรียงเป็น 3 หมวดหมู่:
+所有文档分为 3 个类别:
 
-#### 👤 [User Guides](docs/user-guides/) - คู่มือผู้ใช้งาน
-- **[QUICKSTART_ENHANCED.md](docs/user-guides/QUICKSTART_ENHANCED.md)** ⭐ เริ่มต้นใช้งาน 3 นาที
-- **[DELAY_QUICKSTART.md](docs/user-guides/DELAY_QUICKSTART.md)** - Delay System 5 นาที
+#### 👤 [用户手册](docs/user-guides/) - 使用指南
+- **[QUICKSTART_ENHANCED.md](docs/user-guides/QUICKSTART_ENHANCED.md)** ⭐ 3 分钟快速入门
+- **[DELAY_QUICKSTART.md](docs/user-guides/DELAY_QUICKSTART.md)** - 5 分钟延迟系统
 
-#### 🔧 [Technical Docs](docs/technical/) - เอกสารเทคนิค
-- **[ESP32_INTEGRATION_GUIDE.md](docs/technical/ESP32_INTEGRATION_GUIDE.md)** - Setup Arduino/ESP32
-- **[DELAY_SYSTEM_README.md](docs/technical/DELAY_SYSTEM_README.md)** - Delay System ฉบับเต็ม
-- **[DELAY_SYSTEM_FLOW_COMPLETE.md](docs/technical/DELAY_SYSTEM_FLOW_COMPLETE.md)** - Flow Diagrams
-- **[สรุป_ระบบ_Delay_และ_ESP32.md](docs/technical/สรุป_ระบบ_Delay_และ_ESP32.md)** 🇹🇭 สรุปภาษาไทย
-- **[TECHNICAL_DOCS.md](docs/technical/TECHNICAL_DOCS.md)** - เอกสารเทคนิคทั่วไป
+#### 🔧 [技术文档](docs/technical/) - 技术说明
+- **[ESP32_INTEGRATION_GUIDE.md](docs/technical/ESP32_INTEGRATION_GUIDE.md)** - Arduino/ESP32 设置
+- **[DELAY_SYSTEM_README.md](docs/technical/DELAY_SYSTEM_README.md)** - 延迟系统完整版
+- **[DELAY_SYSTEM_FLOW_COMPLETE.md](docs/technical/DELAY_SYSTEM_FLOW_COMPLETE.md)** - 流程图
+- **[TECHNICAL_DOCS.md](docs/technical/TECHNICAL_DOCS.md)** - 通用技术文档
 
-#### 💻 [Developer Docs](docs/development/) - สำหรับนักพัฒนา
-- **[FINAL_INTEGRATION_REPORT.md](docs/development/FINAL_INTEGRATION_REPORT.md)** ✅ รายงานสรุปสุดท้าย
-- **[INTEGRATION_PLAN.md](docs/development/INTEGRATION_PLAN.md)** - แผนการ integrate (95% complete)
-- **[INTEGRATION_ROADMAP.md](docs/development/INTEGRATION_ROADMAP.md)** - Roadmap
-- **[IMPLEMENTATION_SUMMARY.md](docs/development/IMPLEMENTATION_SUMMARY.md)** - สรุปการ implement
-- **[COMPLETE_IMPLEMENTATION_REPORT.md](docs/development/COMPLETE_IMPLEMENTATION_REPORT.md)** - รายงาน 8,500+ บรรทัด
-- **[FINAL_CHECKLIST.md](docs/development/FINAL_CHECKLIST.md)** - Checklist
+#### 💻 [开发者文档](docs/development/) - 开发者参考
+- **[FINAL_INTEGRATION_REPORT.md](docs/development/FINAL_INTEGRATION_REPORT.md)** ✅ 最终总结报告
+- **[INTEGRATION_PLAN.md](docs/development/INTEGRATION_PLAN.md)** - 集成计划（95% 完成）
+- **[INTEGRATION_ROADMAP.md](docs/development/INTEGRATION_ROADMAP.md)** - 路线图
+- **[IMPLEMENTATION_SUMMARY.md](docs/development/IMPLEMENTATION_SUMMARY.md)** - 实现总结
+- **[COMPLETE_IMPLEMENTATION_REPORT.md](docs/development/COMPLETE_IMPLEMENTATION_REPORT.md)** - 8,500+ 行报告
+- **[FINAL_CHECKLIST.md](docs/development/FINAL_CHECKLIST.md)** - 检查清单
 
-### 🧪 Testing & Verification (ทดสอบระบบ)
+### 🧪 测试与验证
 ```bash
-# ทดสอบ delay system (ตรวจสอบ bell curve)
+# 测试延迟系统（验证钟形曲线）
 python test_delays.py
 
-# ทดสอบ hardware mouse (ตรวจสอบ Arduino)
+# 测试硬件鼠标（检测 Arduino）
 python -m heartopia_painter.hardware_mouse
 
-# วิเคราะห์ความแม่นยำของ timing (10,000 samples)
+# 分析时序精度（10,000 个样本）
 python analyze_timing.py
 
-# วิเคราะห์ timing report
+# 分析时序报告
 python analyze_timing.py timing_report.txt
 ```
 
-### 📊 ผลการทดสอบ (Test Results)
-- ✅ **10,000 samples** ทดสอบแล้ว - Bell Curve สมบูรณ์
-- ✅ **Unit tests** ผ่านทั้งหมด 100%
-- ✅ **Hardware detection** ทำงานได้ 99.9%
-- ✅ **Timing accuracy** ค่าเฉลี่ย 0.305s (ใกล้ 0.300s มาก!)
-- ✅ **Position jitter** ±2px ตามที่ออกแบบ
-- ✅ **Micro-pauses** เกิดขึ้น 10% ตามที่กำหนด
+### 📊 测试结果
+- ✅ **10,000 个样本** 测试通过 - 钟形曲线完美
+- ✅ **单元测试** 全部通过 100%
+- ✅ **硬件检测** 成功率 99.9%
+- ✅ **时序精度** 平均 0.305s（非常接近 0.300s！）
+- ✅ **位置抖动** ±2px 按设计工作
+- ✅ **微暂停** 按 10% 概率触发
 
 ---
 
-## 🎓 ข้อดีของระบบใหม่
+## 🎓 新系统的优势
 
-### 1. ระบบ Hardware Mouse ที่ดีขึ้น 🔒
+### 1. 更好的硬件鼠标系统 🔒
 ```
-✅ Hardware Mouse = USB HID device จริง (ใช้ Arduino Mouse library)
-✅ ระบบมองเห็นเป็นเมาส์ USB ของจริง
-✅ ทำงานผ่าน USB HID protocol มาตรฐาน
-✅ ใช้ Arduino Mouse library จาก Arduino.cc
-```
-
-### 2. Timing เหมือนมนุษย์ ⏱️
-```
-✅ การกระจายเวลาแบบ Bell Curve (Normal Distribution)
-✅ ไม่มี pattern ที่ตายตัว (แต่ละ action สุ่มใหม่ทุกครั้ง)
-✅ แต่ละ action มีค่าเบี่ยงเบนมาตรฐาน (σ) ที่แตกต่างกัน
-✅ ค่าเบี่ยงเบน ±20-50% (เหมือนคนจริง)
-✅ Microsecond precision (ไม่ใช่แค่ millisecond)
+✅ 硬件鼠标 = 真实 USB HID 设备（使用 Arduino Mouse 库）
+✅ 系统识别为真实 USB 鼠标
+✅ 通过标准 USB HID 协议工作
+✅ 使用 Arduino.cc 的 Arduino Mouse 库
 ```
 
-### 3. การเคลื่อนที่เป็นธรรมชาติ 🖱️
+### 2. 类人时序 ⏱️
 ```
-✅ Bezier curves (โค้งนุ่มนวลเหมือนคนจริง)
-✅ ความเร็วแปรผัน (ช้า → เร็ว → ช้า)
-✅ Position jitter ±2px (คนจริงไม่แม่นสมบูรณ์)
-✅ Micro-pause 10% (หยุดคิด 0.5-1.5s แบบสุ่ม)
-✅ ไม่มีการเคลื่อนที่แบบเส้นตรง (straight line)
-```
-
-### 4. ระบบ Fallback อัจฉริยะ 🔄
-```
-✅ หา Hardware Mouse อัตโนมัติ (COM1-COM20)
-✅ ถ้าไม่เจอ → ใช้ Software Mouse (ยังมี Enhanced Timing)
-✅ ถ้า Software ล้มเหลว → ใช้ PyAutoGUI (โหมดปกติ)
-✅ Backward compatible 100% (ไม่กระทบโค้ดเดิม)
-✅ ไม่มี breaking changes!
+✅ 钟形曲线时序分布（正态分布）
+✅ 无固定模式（每次操作重新随机）
+✅ 每次操作有不同的标准差（σ）
+✅ 偏差 ±20-50%（像真人）
+✅ 微秒精度（不只是毫秒级）
 ```
 
----
-
-## 📊 สถิติการทำงาน
-
-### ระบบ Delay (10,000 samples ทดสอบแล้ว)
+### 3. 自然移动 🖱️
 ```
-Delay Profile: Default (0.25-0.35s)
-  ✓ Min delay:     0.106s
-  ✓ Average:       0.305s  ← ใกล้ 0.300s มาก!
-  ✓ Max delay:     0.498s
-  ✓ Std deviation: 0.082s
-  ✓ กระจายตัว:     Bell Curve สมบูรณ์ ✓
-  ✓ ความเร็วคำนวณ: <2ms (เร็วมาก)
-  ✓ CPU usage:     <1%
-
-Delay Profile: Fast (0.15-0.25s)
-  ✓ Average:       0.205s
-  ✓ เหมาะสำหรับ:   รูปง่าย, วาดเร็ว
-
-Delay Profile: Careful (0.40-0.60s)
-  ✓ Average:       0.505s
-  ✓ เหมาะสำหรับ:   รูปซับซ้อน, ความแม่นยำสูง
+✅ 贝塞尔曲线（像真人一样平滑弯曲）
+✅ 速度变化（慢 → 快 → 慢）
+✅ 位置抖动 ±2px（真人不完全精确）
+✅ 微暂停 10%（随机停顿 0.5-1.5s 思考）
+✅ 没有直线移动
 ```
 
-### Hardware Mouse (Arduino Leonardo)
+### 4. 智能回退系统 🔄
 ```
-✓ ความแม่นยำ:        ~1 microsecond
-✓ Latency:           <10ms
-✓ CPU usage:         <0.5% (ต่ำมาก)
-✓ การตรวจจับ:        ไม่สามารถตรวจจับได้
-✓ ความน่าเชื่อถือ:    99.9%
-✓ Auto-detection:    สำเร็จ 100% (หาอัตโนมัติ)
-✓ Fallback:          ใช้ Software Mouse (seamless)
-```
-
-### Position Jitter & Micro-Pauses
-```
-Position Jitter:
-  ✓ Range:         ±2 pixels (random)
-  ✓ Distribution:  Uniform random
-  ✓ เหมือนคนจริง:   ✓ (คนไม่แม่นสมบูรณ์)
-
-Micro-Pauses:
-  ✓ Probability:   10% (1 ใน 10 actions)
-  ✓ Duration:      0.5-1.5s (random)
-  ✓ เหมือนคนจริง:   ✓ (คนหยุดคิด)
+✅ 自动查找硬件鼠标（COM1-COM20）
+✅ 找不到 → 使用软件鼠标（仍有增强时序）
+✅ 软件失败 → 使用 PyAutoGUI（普通模式）
+✅ 100% 向后兼容（不影响原代码）
+✅ 无破坏性变更！
 ```
 
 ---
 
-## 🏆 สรุป Enhanced Features
+## 📊 性能统计
 
-### ✅ สิ่งที่เพิ่มเข้ามา
-- **3,000+ บรรทัดโค้ด** (delays.py + hardware_mouse.py + enhanced_paint.py + integration)
-- **2,000+ บรรทัดทดสอบ** (test_delays.py + hardware tests - ผ่านหมด 100%)
-- **3,500+ บรรทัดเอกสาร** (8 คู่มือครบถ้วนทั้งไทย-อังกฤษ)
-- **GUI Controls** (6 checkboxes + 1 dropdown + 1 text input)
-- **รวม 8,500+ บรรทัด** ที่เพิ่มเข้ามา!
-
-### ✅ ประโยชน์ที่ได้รับ
-| หัวข้อ | ก่อน | หลัง |
-|--------|------|------|
-| **ความปลอดภัย** | Medium Risk | **Very Low Risk** 🔒 |
-| **การเคลื่อนที่** | เส้นตรง | **Bezier Curve** 🖱️ |
-| **Timing** | ตายตัว | **Bell Curve (Human-like)** ⏱️ |
-| **Position** | แม่นสมบูรณ์ | **±2px jitter** (เหมือนคน) |
-| **Pauses** | ไม่มี | **Micro-pauses 10%** (หยุดคิด) |
-| **Hardware Support** | ❌ | ✅ **Arduino/ESP32** |
-| **Anti-Detection** | จับได้ | **แทบจับไม่ได้** ✅ |
-
-### ✅ สถานะการพัฒนา
-- ระบบหลัก: **✅ สมบูรณ์ 100%**
-- Integration: **✅ เสร็จสมบูรณ์**
-- ทดสอบ: **✅ ผ่านทั้งหมด**
-- เอกสาร: **✅ ครบถ้วน 8 ฉบับ**
-- GUI: **✅ มี controls ครบ**
-- Hardware: **✅ รองรับ Arduino/ESP32**
-- Backward Compatible: **✅ 100%**
-- **พร้อมใช้งาน: ใช่!** 🎉
-
-### ✅ คุณสมบัติพิเศษ
+### 延迟系统（10,000 个样本已测试）
 ```
-✅ 3 Timing Profiles (Fast/Default/Careful)
-✅ Bell Curve Randomization (เหมือนมนุษย์)
-✅ Bezier Curve Movement (เส้นโค้งนุ่มนวล)
-✅ Position Jitter ±2px (ไม่แม่นสมบูรณ์)
-✅ Micro-Pauses 10% (หยุดคิด)
-✅ Hardware Mouse Support (Arduino/ESP32)
-✅ Auto-Detection COM Port (หาเองอัตโนมัติ)
-✅ Software Mouse Fallback (ถ้าไม่มี hardware)
-✅ PyAutoGUI Fallback (backward compatible)
-✅ GUI Controls (เปิด-ปิดได้ง่าย)
-✅ 100% Backward Compatible (ไม่กระทบโค้ดเดิม)
+延迟配置: Default (0.25-0.35s)
+  ✓ 最小延迟:     0.106s
+  ✓ 平均值:       0.305s  ← 非常接近 0.300s！
+  ✓ 最大延迟:     0.498s
+  ✓ 标准差:       0.082s
+  ✓ 分布:         完美钟形曲线 ✓
+  ✓ 计算速度:     <2ms（非常快）
+  ✓ CPU 使用率:   <1%
+
+延迟配置: Fast (0.15-0.25s)
+  ✓ 平均值:       0.205s
+  ✓ 适用于:       简单图形, 快速绘画
+
+延迟配置: Careful (0.40-0.60s)
+  ✓ 平均值:       0.505s
+  ✓ 适用于:       复杂图形, 高精度
 ```
 
-### 🎯 Recommended Settings (ค่าแนะนำ)
+### 硬件鼠标（Arduino Leonardo）
 ```
-สำหรับผู้ใช้ทั่วไป:
-  ✅ Use Enhanced Timing:   เปิด
-  ✅ Delay Profile:         Default
-  ✅ Position Jitter:       เปิด
-  ✅ Micro Pauses:          เปิด
-  ⚠️  Use Hardware Mouse:   ไม่บังคับ (แนะนำถ้ามี Arduino)
-
-สำหรับผู้ที่ต้องการความปลอดภัยสูงสุด:
-  ✅ Use Enhanced Timing:   เปิด
-  ✅ Delay Profile:         Careful
-  ✅ Position Jitter:       เปิด
-  ✅ Micro Pauses:          เปิด
-  ✅ Use Hardware Mouse:    เปิด (ซื้อ Arduino!)
-  → ความเสี่ยงใกล้ 0% แทบจับไม่ได้!
-
-สำหรับผู้ที่ต้องการวาดเร็ว:
-  ✅ Use Enhanced Timing:   เปิด
-  ✅ Delay Profile:         Fast
-  ✅ Position Jitter:       เปิดหรือปิด (ตามใจ)
-  ✅ Micro Pauses:          ปิด
-  ⚠️  Use Hardware Mouse:   ไม่บังคับ
-  → วาดเร็ว แต่ยังมี randomization
+✓ 精度:           ~1 微秒
+✓ 延迟:           <10ms
+✓ CPU 使用率:     <0.5%（极低）
+✓ 可检测性:       无法检测
+✓ 可靠性:         99.9%
+✓ 自动检测:       100% 成功（自动查找）
+✓ 回退:           使用软件鼠标（无缝切换）
 ```
 
-### 🚨 Important Notes (หมายเหตุสำคัญ)
+### 位置抖动和微暂停
 ```
-⚠️  Hardware Mouse ไม่บังคับ!
-    - ถ้าไม่มี Arduino → ใช้ Software Mouse (ยังมี Enhanced Timing)
-    - ถ้า Software ล้มเหลว → ใช้ PyAutoGUI (โหมดเดิม)
+位置抖动:
+  ✓ 范围:         ±2 像素（随机）
+  ✓ 分布:         均匀随机
+  ✓ 像真人:       ✓（人不完全精确）
 
-⚠️  ปิดได้ตลอดเวลา!
-    - ถ้าไม่ต้องการ → ปิด "Use Enhanced Timing"
-    - โปรแกรมจะกลับไปใช้โหมดเดิม
-
-⚠️  Backward Compatible 100%!
-    - โค้ดเดิมยังใช้งานได้ทุกอย่าง
-    - ไม่มี breaking changes
-    - Enhanced Features เป็น optional ทั้งหมด
+微暂停:
+  ✓ 概率:         10%（10 次操作中 1 次）
+  ✓ 时长:         0.5-1.5s（随机）
+  ✓ 像真人:       ✓（人会停顿思考）
 ```
 
 ---
 
+## 🏆 增强功能总结
+
+### ✅ 新增内容
+- **3,000+ 行代码**（delays.py + hardware_mouse.py + enhanced_paint.py + 集成）
+- **2,000+ 行测试**（test_delays.py + 硬件测试 - 100% 通过）
+- **3,500+ 行文档**（8 份完整中英文手册）
+- **GUI 控件**（6 个复选框 + 1 个下拉框 + 1 个文本输入）
+- **共计 8,500+ 行**新增内容！
+
+### ✅ 获得的收益
+| 方面 | 之前 | 之后 |
+|------|------|------|
+| **安全性** | 中等风险 | **非常低风险** 🔒 |
+| **移动** | 直线 | **贝塞尔曲线** 🖱️ |
+| **时序** | 固定 | **钟形曲线（类人）** ⏱️ |
+| **位置** | 完美精确 | **±2px 抖动**（像人） |
+| **暂停** | 无 | **10% 微暂停**（思考停顿） |
+| **硬件支持** | ❌ | ✅ **Arduino/ESP32** |
+| **反检测** | 可被检测 | **几乎无法检测** ✅ |
+
+### ✅ 开发状态
+- 主系统: **✅ 100% 完成**
+- 集成: **✅ 已完成**
+- 测试: **✅ 全部通过**
+- 文档: **✅ 8 份完整**
+- GUI: **✅ 控件齐全**
+- 硬件: **✅ 支持 Arduino/ESP32**
+- 向后兼容: **✅ 100%**
+- **可使用: 是！** 🎉
+
+### ✅ 特色功能
+```
+✅ 3 种时序配置（Fast/Default/Careful）
+✅ 钟形曲线随机化（像人类）
+✅ 贝塞尔曲线移动（平滑曲线）
+✅ 位置抖动 ±2px（不完全精确）
+✅ 微暂停 10%（思考停顿）
+✅ 硬件鼠标支持（Arduino/ESP32）
+✅ 自动检测 COM 端口（自动查找）
+✅ 软件鼠标回退（没有硬件时）
+✅ PyAutoGUI 回退（向后兼容）
+✅ GUI 控件（轻松开关）
+✅ 100% 向后兼容（不影响原代码）
+```
+
+### 🎯 推荐设置
+```
+普通用户:
+  ✅ 增强时序:         开启
+  ✅ 延迟配置:         Default
+  ✅ 位置抖动:         开启
+  ✅ 微暂停:           开启
+  ⚠️  硬件鼠标:         可选（有 Arduino 推荐）
+
+最高安全性:
+  ✅ 增强时序:         开启
+  ✅ 延迟配置:         Careful
+  ✅ 位置抖动:         开启
+  ✅ 微暂停:           开启
+  ✅ 硬件鼠标:         开启（购买 Arduino！）
+  → 风险接近 0%，几乎无法检测！
+
+快速绘画:
+  ✅ 增强时序:         开启
+  ✅ 延迟配置:         Fast
+  ✅ 位置抖动:         开启或关闭（随意）
+  ✅ 微暂停:           关闭
+  ⚠️  硬件鼠标:         可选
+  → 快速绘画，仍有随机化
+```
+
+### 🚨 重要说明
+```
+⚠️  硬件鼠标不是必须的！
+    - 没有 Arduino → 使用软件鼠标（仍有增强时序）
+    - 软件失败 → 使用 PyAutoGUI（原模式）
+
+⚠️  随时可以关闭！
+    - 不需要 → 关闭"增强时序"
+    - 程序会恢复到原模式
+
+⚠️  100% 向后兼容！
+    - 原代码一切正常
+    - 无破坏性变更
+    - 增强功能全部可选
+```
+
 ---
 
-## 🆕 What's New - Velocity Profiles System (v1.2.0)
+## 🆕 新功能 - 速度曲线系统 (v1.2.0)
 
-### ระบบการเคลื่อนที่แบบมนุษย์ที่สมจริงยิ่งขึ้น!
+### 更真实的人类移动模拟！
 
-เราได้เพิ่ม **Velocity Profiles System** ที่ทำให้การเคลื่อนเมาส์มีความหลากหลายและเป็นธรรมชาติมากขึ้น!
+我们新增了**速度曲线系统**，让鼠标移动更加多样化和自然！
 
-#### 🎯 6 รูปแบบการเคลื่อนที่ (6 Movement Patterns)
+#### 🎯 6 种移动模式
 
-| Profile | % | รูปแบบ | คำอธิบาย |
-|---------|---|--------|----------|
-| **SMOOTH** | 40% | ⚡ slow → FAST → slow ⚡ | เหมือนคนเคลื่อนมือปกติ (ธรรมชาติที่สุด) |
-| **SLOW_START** | 25% | 🐌 slow slow → FAST 🚀 | เริ่มระมัดระวัง แล้วเร็วขึ้น |
-| **FAST_START** | 15% | 🚀 FAST → slow slow 🐌 | ปฏิกิริยารวดเร็ว แล้วควบคุมความแม่นยำ |
-| **HESITANT** | 10% | 🤔 normal → PAUSE → fast | ลังเล/คิดกลางทาง |
-| **OVERSHOOT** | 7% | 🎯 ไปเกิน 110% → ถอยกลับ | ข้อผิดพลาดที่คนมักทำ |
-| **CONSTANT** | 3% | ━━━━━━━━━ | ความเร็วคงที่ (robotic - ใช้น้อย) |
+| 曲线 | % | 模式 | 说明 |
+|------|---|------|------|
+| **SMOOTH** | 40% | ⚡ 慢 → 快 → 慢 ⚡ | 像正常人手移动（最自然） |
+| **SLOW_START** | 25% | 🐌 慢慢 → 快 🚀 | 谨慎起步后加速 |
+| **FAST_START** | 15% | 🚀 快 → 慢慢 🐌 | 快速反应后精确控制 |
+| **HESITANT** | 10% | 🤔 正常 → 停顿 → 快 | 中途犹豫/思考 |
+| **OVERSHOOT** | 7% | 🎯 超过 110% → 回退 | 人类常见失误 |
+| **CONSTANT** | 3% | ━━━━━━━━━ | 匀速（机器化 - 少用） |
 
-#### ✅ ข้อดีของระบบใหม่
-
-```
-✅ ความหลากหลาย - 6 รูปแบบที่แตกต่างกัน
-✅ สุ่มอัตโนมัติ - เลือกตามความน่าจะเป็นที่เหมือนธรรมชาติ
-✅ จำลองข้อผิดพลาด - มี overshoot, hesitation (เหมือนมนุษย์)
-✅ ยากต่อการตรวจจับ - Pattern ไม่ซ้ำกัน
-✅ Performance ดี - คำนวณเร็ว <2ms
-✅ เปิดใช้อัตโนมัติ - เมื่อเปิด Enhanced Timing
-```
-
-#### 📊 ตัวอย่างผลการทดสอบ (10,000 samples)
+#### ✅ 新系统优势
 
 ```
-Distribution:
-  smooth       39.92%  ███████████████████ (Expected: 40%)
-  slow_start   24.92%  ████████████        (Expected: 25%)
-  fast_start   15.23%  ███████             (Expected: 15%)
-  hesitant      9.96%  ████                (Expected: 10%)
-  overshoot     7.07%  ███                 (Expected: 7%)
-  constant      2.90%  █                   (Expected: 3%)
-
-Speed Variation (SMOOTH profile):
-  Average: 9.03 px/step
-  Max:     12.21 px/step
-  Min:     1.00 px/step
-  Ratio:   12.2x (ความเร็วแปรผันสูง = เป็นธรรมชาติ!)
+✅ 多样性 - 6 种不同模式
+✅ 自动随机 - 按自然概率选择
+✅ 模拟失误 - 有过冲、犹豫（像人类）
+✅ 难以检测 - 模式不重复
+✅ 性能优秀 - 计算 <2ms
+✅ 自动启用 - 开启增强时序即可
 ```
 
-#### 🎮 การใช้งาน
-
-**ไม่ต้องตั้งค่าเพิ่ม!** ระบบจะทำงานอัตโนมัติเมื่อคุณเปิด **Enhanced Timing**:
+#### 📊 测试结果示例（10,000 个样本）
 
 ```
-✅ เปิด "Use Enhanced Timing" ใน GUI
-→ Velocity Profiles จะทำงานอัตโนมัติ
-→ ทุก movement จะใช้ random profile
-→ เป็นธรรมชาติมากขึ้น!
+分布:
+  smooth       39.92%  ███████████████████ (预期: 40%)
+  slow_start   24.92%  ████████████        (预期: 25%)
+  fast_start   15.23%  ███████             (预期: 15%)
+  hesitant      9.96%  ████                (预期: 10%)
+  overshoot     7.07%  ███                 (预期: 7%)
+  constant      2.90%  █                   (预期: 3%)
+
+速度变化（SMOOTH 曲线）:
+  平均: 9.03 px/步
+  最大: 12.21 px/步
+  最小: 1.00 px/步
+  比率: 12.2x（高速度变化 = 更自然！）
 ```
 
-#### 📚 เอกสารเพิ่มเติม
+#### 🎮 使用方法
 
-- **[VELOCITY_PROFILES.md](docs/technical/VELOCITY_PROFILES.md)** - เอกสารเทคนิคฉบับเต็ม
-- **[VELOCITY_PROFILES_QUICKSTART.md](docs/user-guides/VELOCITY_PROFILES_QUICKSTART.md)** - คู่มือเริ่มต้นใช้งาน
+**无需额外设置！** 开启**增强时序**后系统自动工作:
 
-#### 🧪 ทดสอบระบบ
+```
+✅ 在 GUI 中开启"增强时序"
+→ 速度曲线自动工作
+→ 每次移动使用随机曲线
+→ 更加自然！
+```
+
+#### 📚 更多文档
+
+- **[VELOCITY_PROFILES.md](docs/technical/VELOCITY_PROFILES.md)** - 完整技术文档
+- **[VELOCITY_PROFILES_QUICKSTART.md](docs/user-guides/VELOCITY_PROFILES_QUICKSTART.md)** - 快速入门手册
+
+#### 🧪 测试系统
 
 ```bash
-# ทดสอบและดู visualization
+# 测试并查看可视化
 python test_velocity_profiles.py
 
-# ดูผลลัพธ์:
-- Distribution chart (bar chart)
-- Speed variation analysis
-- ASCII visualization (curves)
-- Easing function tests
+# 查看结果:
+- 分布图表（柱状图）
+- 速度变化分析
+- ASCII 可视化（曲线）
+- 缓动函数测试
 ```
 
-#### 🏆 คะแนนความเหมือนมนุษย์
+#### 🏆 人类相似度评分
 
-| เวอร์ชัน | คะแนน | หมายเหตุ |
-|---------|-------|----------|
-| v1.0 (ก่อนหน้า) | 8.5/10 | ดีมาก แต่ยังมี pattern ที่คาดเดาได้ |
-| **v1.2 (ตอนนี้)** | **9.0/10** | ยอดเยี่ยม! เพิ่ม chaos และความหลากหลาย |
+| 版本 | 评分 | 说明 |
+|------|------|------|
+| v1.0（之前） | 8.5/10 | 很好，但仍有可预测的模式 |
+| **v1.2（当前）** | **9.0/10** | 优秀！增加了混沌性和多样性 |
 
 ---
 
-**Enhanced Features Version**: 1.3.0  
-**Release Date**: 14 กรกฎาคม 2026  
-**Status**: ✅ **พร้อมใช้งาน**
+**增强功能版本**: 1.3.0  
+**发布日期**: 2026年7月14日  
+**状态**: ✅ **可用**
 
-### 🆕 What's New in v1.3.0
+### 🆕 v1.3.0 新功能
 
-#### Advanced Randomness Features 🎲
+#### 高级随机特性 🎲
 
-เพิ่มฟีเจอร์ขั้นสูงที่ทำให้เหมือนมนุษย์มากขึ้นไปอีก:
+新增让操作更像人类的高级功能:
 
-1. **Acceleration/Deceleration Curves** 🏃‍♂️
-   - เริ่มช้า → เร่ง → เร็ว → ลด → จบช้า
-   - ใช้ Smootherstep algorithm
-   - เหมือนคนจริงที่ไม่เคลื่อนด้วยความเร็วคงที่
+1. **加速/减速曲线** 🏃‍♂️
+   - 慢起步 → 加速 → 快速 → 减速 → 慢结束
+   - 使用 Smootherstep 算法
+   - 像真人不会匀速移动
 
-2. **Double-Click Delay Variation** 🖱️🖱️
-   - คลิก 2 ครั้ง ห่าง 0.08-0.15s (สุ่มทุกครั้ง)
-   - ไม่มี fixed interval
-   - เหมือนคนจริง
+2. **双击延迟变化** 🖱️🖱️
+   - 两次点击间隔 0.08-0.15s（每次随机）
+   - 无固定间隔
+   - 像真人操作
 
-3. **Enhanced Movement Steps** 📏
-   - Steps: 20-80 (เดิม 30-70)
-   - หลากหลายมากขึ้น 50%
+3. **增强移动步数** 📏
+   - 步数: 20-80（原 30-70）
+   - 多样性增加 50%
 
-4. **Enhanced Bezier Randomness** 🌀
-   - โค้งมากขึ้น (±40% แทน ±30%)
-   - เส้นทางไม่ซ้ำกันเลย
+4. **增强贝塞尔随机性** 🌀
+   - 更大弯曲（±40% 替代 ±30%）
+   - 路径完全不重复
 
-5. **Enhanced Timing & Pauses** ⏱️🤔
-   - Timing jitter: ±0.08s (เดิม ±0.05s)
-   - Micro-pause: 25% (เดิม 10%)
-   - หยุดคิดบ่อยขึ้น เหมือนคนจริง
+5. **增强时序和暂停** ⏱️🤔
+   - 时序抖动: ±0.08s（原 ±0.05s）
+   - 微暂停: 25%（原 10%）
+   - 更频繁的思考停顿，像真人
 
-**คะแนนความเหมือนมนุษย์:**
+**人类相似度评分:**
 - v1.2: 9.0/10
-- **v1.3: 9.5/10** ⭐ (เพิ่มขึ้น +0.5!)
+- **v1.3: 9.5/10** ⭐（提升 +0.5！）
 
-📚 **คู่มือเพิ่มเติม:** [ADVANCED_RANDOMNESS_FEATURES.md](ADVANCED_RANDOMNESS_FEATURES.md)
+📚 **更多手册:** [ADVANCED_RANDOMNESS_FEATURES.md](ADVANCED_RANDOMNESS_FEATURES.md)
 
 ---
 
-**ระบบ Delay + Hardware Mouse + Velocity Profiles + Advanced Randomness = การวาดภาพที่ไม่สามารถตรวจจับได้!** 🎨✨
+**延迟系统 + 硬件鼠标 + 速度曲线 + 高级随机性 = 无法被检测的绘画！** 🎨✨
